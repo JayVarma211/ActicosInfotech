@@ -36,7 +36,7 @@ npx wrangler login   # once
 npm run deploy       # vite build + wrangler deploy
 ```
 
-`wrangler.jsonc` serves `./dist` and rewrites unknown paths to `index.html` so deep links work. Pushing to `main` also deploys via `.github/workflows/deploy.yml`.
+`wrangler.jsonc` serves `./dist`, rewrites unknown paths to `index.html` so deep links work, and declares the `acticosinfotech.com` / `www.acticosinfotech.com` custom domains. `worker.mjs` runs first and 301-redirects `www` and `http` to the canonical URL. Pushing to `main` also deploys via `.github/workflows/deploy.yml`.
 
 ## Deploy to Vercel (alternative)
 

@@ -2,7 +2,7 @@
 
 Marketing website for Acticos Infotech LLP: AI-native CPaaS positioning, a live product UI, GSAP motion, and pages for About, Team, Certificates, Careers, Contact, Newsroom, the platform/service verticals, and legal content.
 
-**Live:** https://acticos-web.digitalmrk990.workers.dev
+**Live:** https://acticosinfotech.com  (also https://acticos-web.digitalmrk990.workers.dev)
 
 ## Stack
 
@@ -41,7 +41,7 @@ npm run preview    # preview the build locally
 
 ## Deploy to Cloudflare
 
-The site is deployed as a Cloudflare Worker with static assets (no server process needed). `client/wrangler.jsonc` points at `./dist` and uses `single-page-application` not-found handling, so deep links such as `/team` or `/services/design-creative` resolve to `index.html`.
+The site is deployed as a Cloudflare Worker with static assets (no server process needed). `client/wrangler.jsonc` points at `./dist`, uses `single-page-application` not-found handling so deep links such as `/team` or `/services/design-creative` resolve to `index.html`, and declares the custom domains. `client/worker.mjs` runs before the assets and 301-redirects `www.` and `http://` requests to `https://acticosinfotech.com`.
 
 Manual deploy:
 
@@ -51,7 +51,8 @@ npx wrangler login   # once
 npm run deploy       # build + wrangler deploy
 ```
 
-Production URL: https://acticos-web.digitalmrk990.workers.dev
+Production URL: https://acticosinfotech.com
+Worker URL: https://acticos-web.digitalmrk990.workers.dev
 
 ### Automatic deploys from GitHub
 
@@ -67,7 +68,11 @@ Until `CLOUDFLARE_DEPLOY_ENABLED` is set to `true`, the workflow is skipped rath
 
 ## Custom domain
 
-To serve the site on `acticosinfotech.com`, add the domain to the `acticos-web` Worker in the Cloudflare dashboard (_Workers & Pages → acticos-web → Settings → Domains & Routes_) or add a `routes` entry to `client/wrangler.jsonc`. Then update the `og:url`/canonical metadata in `client/index.html` if the public domain changes.
+`acticosinfotech.com` is the live domain; it lives in the same Cloudflare account as the Worker and is declared in `client/wrangler.jsonc` as a custom domain (apex + `www`), so deploying recreates the DNS records automatically.
+
+- Apex and `www` both point at the Worker; `worker.mjs` 301-redirects `www` and plain `http` to `https://acticosinfotech.com`.
+- `client/index.html` and `src/pages/usePageMeta.js` keep `canonical` and `og:url` on that domain.
+- Name servers for the zone are `leonard.ns.cloudflare.com` / `mia.ns.cloudflare.com` (set at the registrar).
 
 ## Notes
 
