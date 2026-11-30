@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function (w, d, s, l, i) {
+      w[l] = w[l] || []; w[l].push({
+        'gtm.start':
+          new Date().getTime(), event: 'gtm.js'
+      }); var f = d.getElementsByTagName(s)[0],
+        j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
+          'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
+    })(window, document, 'script', 'dataLayer', 'GTM-NSGHZTM');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+ <link rel="icon" type="image/png" href="./images/favicon.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Primary SEO Meta Tags -->
+  <title>CPaaS & Cloud Communications Platform | Dove Soft</title>
+  <meta name="description"
+    content="Dove Soft's CPaaS platform unifies business communications through SMS, RCS, WhatsApp, voice, email and APIs for customer engagement." />
+  <meta name="keywords"
+    content="CPaaS, Communications Platform as a Service, CPaaS provider, cloud communications platform, business messaging API, SMS API, RCS API, WhatsApp Business API, voice API, email API, Dove Soft" />
+
+  <!-- Canonical URL -->
+  <link rel="canonical" href="https://www.dovesoft.io/" />
+
+  <!-- Open Graph / Social Sharing Tags -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Dove Soft" />
+  <meta property="og:title" content="CPaaS & Cloud Communications Platform | Dove Soft" />
+  <meta property="og:description"
+    content="Unify business communications with Dove Soft's CPaaS platform, connecting SMS, RCS, WhatsApp, voice and email through APIs." />
+  <meta property="og:url" content="https://www.dovesoft.io/" />
+
+  <!-- Twitter / X Sharing Tags -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="CPaaS & Cloud Communications Platform | Dove Soft" />
+  <meta name="twitter:description"
+    content="Unify business communications with Dove Soft's CPaaS platform, connecting SMS, RCS, WhatsApp, voice and email through APIs." />
+
+  <!-- Robots Meta Tag -->
+  <meta name="robots" content="index, follow" />
+  <script type="module" crossorigin src="/assets/index-B9kuH09m.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-DdJOoPEf.css">
+</head>
+
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NSGHZTM" height="0" width="0"
+      style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  <div id="root"></div>
+  <!-- <script src="https://ccut.in/upload/aiAssistantJs/aiAssistantJs-2908-32.js"></script>
+  <script src="https://ccut.in/upload/appointment/appointment-21399-32.js"></script> -->
+  <script src="https://voiceai.dovesoft.io/widget/voicebot.js" data-key="vb_a293e450b4038280bb9773049affdaeb"
+    async></script>
+</body>
+
+</html>

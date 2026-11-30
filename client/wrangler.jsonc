@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "acticos-web",
+  "compatibility_date": "2026-11-01",
+  // Static site: Vite builds to ./dist and Cloudflare serves it as Workers Assets.
+  "assets": {
+    "directory": "./dist",
+    // React Router is client-side, so unknown paths return index.html
+    // and deep links like /team or /newsroom resolve correctly.
+    "not_found_handling": "single-page-application"
+  }
+}
