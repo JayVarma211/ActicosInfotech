@@ -62,9 +62,9 @@ Worker URL: https://acticos-web.digitalmrk990.workers.dev
 | --- | --- | --- |
 | Secret | `CLOUDFLARE_API_TOKEN` | API token with _Workers Scripts: Edit_ (and _Account Settings: Read_) |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | `386ab6976eaa34722ce25a494ae826a2` |
-| Variable | `CLOUDFLARE_DEPLOY_ENABLED` | `true` |
+| Variable | `CLOUDFLARE_DEPLOY_ENABLED` | optional — set to `false` to pause deploys |
 
-Until `CLOUDFLARE_DEPLOY_ENABLED` is set to `true`, the workflow is skipped rather than failing. You can also trigger it by hand from the Actions tab.
+The workflow runs on every push to `main`; if either secret is missing it fails with a message naming the missing one, instead of silently skipping. Set the `CLOUDFLARE_DEPLOY_ENABLED` variable to `false` to pause deploys, and use the Actions tab to trigger a deploy by hand.
 
 ## Custom domain
 
