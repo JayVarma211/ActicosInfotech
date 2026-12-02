@@ -1,0 +1,272 @@
+import { env } from '../config/env.js';
+import { signAdminToken } from '../middleware/adminAuth.js';
+import { badRequest, cleanString } from '../middleware/validate.js';
+import { CmsModel } from '../models/cms.model.js';
+import { DemoBookingModel } from '../models/demoBooking.model.js';
+import { ContactInquiryModel } from '../models/contactInquiry.model.js';
+import { CareerApplicationModel } from '../models/careerApplication.model.js';
+
+export const AdminController = {
+  async login(req, res, next) {
+    try {
+      const email = cleanString(req.body.email);
+      const password = cleanString(req.body.password);
+
+      if (
+        email.toLowerCase() !== env.admin.email.toLowerCase() ||
+        password !== env.admin.password
+      ) {
+        return res.status(401).json({
+          success: false,
+          message: 'Invalid admin email or password.',
+        });
+      }
+
+      const token = signAdminToken(email);
+      res.json({
+        success: true,
+        token,
+        admin: { email },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async overview(_req, res, next) {
+    try {
+      const [bookings, contacts, careers, team, services, seo, images] =
+        await Promise.all([
+          DemoBookingModel.findAll(100),
+          ContactInquiryModel.findAll(100),
+          CareerApplicationModel.findAll(100),
+          CmsModel.listTeam(),
+          CmsModel.listServices(),
+          CmsModel.listSeo(),
+          CmsModel.listImages(),
+        ]);
+
+      res.json({
+        success: true,
+        data: {
+          counts: {
+            bookings: bookings.length,
+            contacts: contacts.length,
+            careers: careers.length,
+            team: team.length,
+            services: services.length,
+            seo: seo.length,
+            images: images.length,
+          },
+          bookings,
+          contacts,
+          careers,
+          team,
+          services,
+          seo,
+          images,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async deleteBooking(req, res, next) {
+    try {
+      await CmsModel.deleteBooking(req.params.id);
+      res.json({ success: true, message: 'Booking deleted.' });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async deleteContact(req, res, next) {
+    try {
+      await CmsModel.deleteContact(req.params.id);
+      res.json({ success: true, message: 'Inquiry deleted.' });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async deleteCareer(req, res, next) {
+    try {
+      await CmsModel.deleteCareer(req.params.id);
+      res.json({ success: true, message: 'Application deleted.' });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // --- Team ---
+  async createTeam(req, res, next) {
+    try {
+      const name = cleanString(req.body.name);
+      const role = cleanString(req.body.role);
+      const department = cleanString(req.body.department) || 'Development';
+      const bio = cleanString(req.body.bio);
+      const photo = cleanString(req.body.photo);
+      const sortOrder = Number(req.body.sortOrder) || 0;
+
+      if (name.length < 2 || role.length < 2 || bio.length < 5) {
+        throw badRequest('Name, role, and bio are required.');
+      }
+
+      const created = await CmsModel.createTeamMember({
+        name,
+        role,
+        department,
+        bio,
+        photo,
+        sortOrder,
+      });
+      res.status(201).json({ success: true, data: created });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async updateTeam(req, res, next) {
+    try {
+      const name = cleanString(req.body.name);
+      const role = cleanString(req.body.role);
+      const department = cleanString(req.body.department) || 'Development';
+      const bio = cleanString(req.body.bio);
+      const photo = cleanString(req.body.photo);
+      const sortOrder = Number(req.body.sortOrder) || 0;
+
+      if (name.length < 2 || role.length < 2 || bio.length < 5) {
+        throw badRequest('Name, role, and bio are required.');
+      }
+
+      await CmsModel.updateTeamMember(req.params.id, {
+        name,
+        role,
+        department,
+        bio,
+        photo,
+        sortOrder,
+      });
+      res.json({ success: true, message: 'Team member updated.' });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async deleteTeam(req, res, next) {
+    try {
+      await CmsModel.deleteTeamMember(req.params.id);
+      res.json({ success: true, message: 'Team member removed.' });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // --- Services ---
+  async upsertService(req, res, next) {
+    try {
+      const slug = cleanString(req.params.slug);
+      const title = cleanString(req.body.title);
+      const tagline = cleanString(req.body.tagline);
+      const description = cleanString(req.body.description);
+
+      if (!slug || !title || !tagline || !description) {
+        throw badRequest('Slug, title, tagline, and description are required.');
+      }
+
+      const saved = await CmsModel.upsertService(slug, {
+        indexLabel: cleanString(req.body.indexLabel) || '01',
+        title,
+        tagline,
+        description,
+        metricValue: cleanString(req.body.metricValue),
+        metricLabel: cleanString(req.body.metricLabel),
+        ctaLabel: cleanString(req.body.ctaLabel),
+        deliverables: Array.isArray(req.body.deliverables)
+          ? req.body.deliverables
+          : [],
+        image: cleanString(req.body.image),
+      });
+      res.json({ success: true, data: saved });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // --- SEO ---
+  async upsertSeo(req, res, next) {
+    try {
+      const pageKey = cleanString(req.params.pageKey);
+      const title = cleanString(req.body.title);
+      const description = cleanString(req.body.description);
+
+      if (!pageKey || !title || !description) {
+        throw badRequest('Page key, title, and description are required.');
+      }
+
+      const saved = await CmsModel.upsertSeo(pageKey, {
+        title,
+        description,
+        ogTitle: cleanString(req.body.ogTitle) || title,
+        ogDescription: cleanString(req.body.ogDescription) || description,
+        keywords: cleanString(req.body.keywords),
+      });
+      res.json({ success: true, data: saved });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // --- Images ---
+  async upsertImage(req, res, next) {
+    try {
+      const slotKey = cleanString(req.params.slotKey);
+      const title = cleanString(req.body.title);
+      const category = cleanString(req.body.category) || 'General';
+      const imageUrl = cleanString(req.body.imageUrl);
+      const altText = cleanString(req.body.altText);
+
+      if (!slotKey || !title || !imageUrl) {
+        throw badRequest('Slot key, title, and image URL are required.');
+      }
+
+      const saved = await CmsModel.upsertImage(slotKey, {
+        title,
+        category,
+        imageUrl,
+        altText,
+      });
+      res.json({ success: true, data: saved });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async deleteImage(req, res, next) {
+    try {
+      await CmsModel.deleteImage(req.params.id);
+      res.json({ success: true, message: 'Image deleted.' });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // --- Public CMS read ---
+  async publicCms(_req, res, next) {
+    try {
+      const [team, services, seo, images] = await Promise.all([
+        CmsModel.listTeam(),
+        CmsModel.listServices(),
+        CmsModel.listSeo(),
+        CmsModel.listImages(),
+      ]);
+      res.json({
+        success: true,
+        data: { team, services, seo, images },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+};
