@@ -154,7 +154,7 @@ export default function WhyAndTeamSection() {
               cut our order-support response time from 42 minutes to under 90 seconds and
               lifted repeat checkout conversions across WhatsApp by 34% in one
               quarter.&rdquo;
-            </blockquote>
+            </blockquote>fix thi 
             <div className="mt-4 text-sm text-slate-300">
               <span className="font-semibold text-[#0B0F17]">Siddharth Rao</span>
               <span aria-hidden="true"> · </span>
