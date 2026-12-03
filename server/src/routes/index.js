@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { getDbMode } from '../config/db.js';
-import { isSmtpConfigured } from '../config/env.js';
+import { isEmailConfigured } from '../config/mailer.js';
 import demoRoutes from './demo.routes.js';
 import contactRoutes from './contact.routes.js';
 import careerRoutes from './career.routes.js';
@@ -14,7 +14,7 @@ router.get('/health', (_req, res) => {
     success: true,
     status: 'ok',
     database: getDbMode(),
-    smtpConfigured: isSmtpConfigured(),
+    smtpConfigured: isEmailConfigured(),
     timestamp: new Date().toISOString(),
   });
 });

@@ -1,14 +1,10 @@
-import fs from 'node:fs';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
-import pg from 'pg';
-import { env } from './env.js';
-
-const { Pool } = pg;
+import { env, getRuntimeBindings } from './env.js';
 
 let mode = 'sqlite';
 let sqliteDb = null;
 let pgPool = null;
+let d1 = null;
 
 const SCHEMA_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS demo_bookings (
@@ -169,8 +165,23 @@ const PG_SCHEMA_STATEMENTS = [
 ];
 
 export async function connectDatabase() {
+  const bindings = getRuntimeBindings();
+
+  // Cloudflare Workers: use the D1 binding and create tables if needed.
+  if (bindings?.DB) {
+    mode = 'd1';
+    d1 = bindings.DB;
+    for (const stmt of SCHEMA_STATEMENTS) {
+      await d1.prepare(stmt).run();
+    }
+    console.log('[DB] Connected to Cloudflare D1 database.');
+    return { mode };
+  }
+
   if (env.databaseUrl) {
     mode = 'postgres';
+    const { default: pg } = await import('pg');
+    const { Pool } = pg;
     pgPool = new Pool({
       connectionString: env.databaseUrl,
       ssl: env.databaseUrl.includes('localhost')
@@ -186,6 +197,10 @@ export async function connectDatabase() {
   }
 
   mode = 'sqlite';
+  const [{ DatabaseSync }, fs] = await Promise.all([
+    import('node:sqlite'),
+    import('node:fs'),
+  ]);
   const dir = path.dirname(env.sqlitePath);
   fs.mkdirSync(dir, { recursive: true });
   sqliteDb = new DatabaseSync(env.sqlitePath);
@@ -205,6 +220,10 @@ export function getDbMode() {
  * Execute an INSERT query using `$1, $2, ...` placeholders and return the inserted row id.
  */
 export async function insertRow(sqlPostgres, sqlSqlite, params) {
+  if (mode === 'd1') {
+    const result = await d1.prepare(sqlSqlite).bind(...params).run();
+    return Number(result.meta.last_row_id);
+  }
   if (mode === 'postgres') {
     const res = await pgPool.query(`${sqlPostgres} RETURNING id`, params);
     return res.rows[0]?.id;
@@ -218,6 +237,10 @@ export async function insertRow(sqlPostgres, sqlSqlite, params) {
  * Execute a SELECT query and return all matching rows.
  */
 export async function selectRows(sql, params = []) {
+  if (mode === 'd1') {
+    const result = await d1.prepare(sql).bind(...params).all();
+    return result.results;
+  }
   if (mode === 'postgres') {
     const res = await pgPool.query(sql, params);
     return res.rows;
@@ -230,6 +253,10 @@ export async function selectRows(sql, params = []) {
  * Execute an UPDATE or DELETE query and return affected row count.
  */
 export async function executeQuery(sqlPostgres, sqlSqlite, params = []) {
+  if (mode === 'd1') {
+    const result = await d1.prepare(sqlSqlite).bind(...params).run();
+    return Number(result.meta.changes ?? 0);
+  }
   if (mode === 'postgres') {
     const res = await pgPool.query(sqlPostgres, params);
     return res.rowCount ?? 0;
@@ -248,4 +275,5 @@ export async function closeDatabase() {
     sqliteDb.close();
     sqliteDb = null;
   }
+  d1 = null;
 }
