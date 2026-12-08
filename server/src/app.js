@@ -4,8 +4,20 @@ import { env } from './config/env.js';
 import apiRoutes from './routes/index.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
-export function createApp() {
+export function createApp({ beforeReady } = {}) {
   const app = express();
+
+  // Cloudflare Workers pass ensureReady so D1 is initialized inside a request.
+  if (beforeReady) {
+    app.use(async (_req, _res, next) => {
+      try {
+        await beforeReady();
+        next();
+      } catch (err) {
+        next(err);
+      }
+    });
+  }
 
   const allowedOrigins = env.clientOrigin
     .split(',')

@@ -1,5 +1,5 @@
 import { env } from '../config/env.js';
-import { getMailTransporter } from '../config/mailer.js';
+import { isEmailConfigured, sendMail } from '../config/mailer.js';
 
 function escapeHtml(value = '') {
   return String(value)
@@ -44,22 +44,21 @@ function wrapEmailHtml({ title, subtitle, intro, rows, footerNote }) {
 }
 
 async function sendPair({ userEmail, userSubject, userHtml, userText, ownerSubject, ownerHtml, ownerText }) {
-  const transporter = getMailTransporter();
-
-  if (!transporter) {
-    console.log('[SMTP:DRY-RUN] User Email ->', userEmail, '| Subject:', userSubject);
-    console.log('[SMTP:DRY-RUN] Owner Email ->', env.ownerEmail, '| Subject:', ownerSubject);
+  if (!isEmailConfigured()) {
+    console.log('[Email:DRY-RUN] User Email ->', userEmail, '| Subject:', userSubject);
+    console.log('[Email:DRY-RUN] Owner Email ->', env.ownerEmail, '| Subject:', ownerSubject);
     return {
       sent: false,
       skipped: true,
       userNotified: false,
       ownerNotified: false,
-      reason: 'SMTP credentials are not configured in server/.env',
+      reason:
+        'Email is not configured. Set SMTP_* in server/.env or bind Cloudflare Email Sending (EMAIL).',
     };
   }
 
   const [userResult, ownerResult] = await Promise.allSettled([
-    transporter.sendMail({
+    sendMail({
       from: env.mailFrom,
       to: userEmail,
       replyTo: env.ownerEmail,
@@ -67,7 +66,7 @@ async function sendPair({ userEmail, userSubject, userHtml, userText, ownerSubje
       text: userText,
       html: userHtml,
     }),
-    transporter.sendMail({
+    sendMail({
       from: env.mailFrom,
       to: env.ownerEmail,
       replyTo: userEmail,
