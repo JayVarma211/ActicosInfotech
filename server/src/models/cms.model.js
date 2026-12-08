@@ -280,6 +280,30 @@ export const CmsModel = {
     );
   },
 
+  // --- Site Settings (footer / contact details) ---
+  async listSettings() {
+    return selectRows(
+      `SELECT key, value, updated_at AS "updatedAt"
+       FROM site_settings
+       ORDER BY key ASC`
+    );
+  },
+
+  async upsertSettings(entries) {
+    const updatedAt = new Date().toISOString();
+    for (const [key, value] of Object.entries(entries)) {
+      await executeQuery(
+        `INSERT INTO site_settings (key, value, updated_at)
+         VALUES ($1, $2, $3)
+         ON CONFLICT (key)
+         DO UPDATE SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at`,
+        '',
+        [key, value, updatedAt]
+      );
+    }
+    return this.listSettings();
+  },
+
   async recordRevision(entity) {
     return insertRow(
       'INSERT INTO cms_revision (entity) VALUES ($1)',

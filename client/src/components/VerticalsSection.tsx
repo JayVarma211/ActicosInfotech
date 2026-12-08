@@ -18,7 +18,7 @@ export default function VerticalsSection({
   return (
     <section
       id="verticals"
-      className="relative bg-[#151818] py-20 md:py-28 border-b border-white/10 scroll-mt-16"
+      className="relative bg-[#151818] py-20 md:py-28 border-b border-white/10 scroll-mt-20"
     >
       {/* Subtle lime atmosphere, kept out of the reading path */}
       <div
@@ -161,13 +161,13 @@ export default function VerticalsSection({
                 }}
                 className="group grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 py-8 md:py-10 border-b border-white/10"
               >
-                <div className="lg:col-span-2 flex lg:flex-col lg:justify-between gap-3 lg:gap-2">
-                  <span className="font-mono text-xs text-[#B9EF82] tabular-nums">
+                <div className="lg:col-span-2">
+                  <div className="text-2xl font-semibold text-[#B9EF82] tabular-nums leading-none">
                     0{idx + 1}
-                  </span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/35 leading-relaxed">
+                  </div>
+                  <div className="mt-2.5 text-[11px] font-medium uppercase tracking-[0.14em] text-white/45 leading-relaxed">
                     {cap.vertical}
-                  </span>
+                  </div>
                 </div>
 
                 <div className="lg:col-span-4">
@@ -180,7 +180,7 @@ export default function VerticalsSection({
                 </div>
 
                 <div className="lg:col-span-4 lg:border-l lg:border-white/10 lg:pl-8">
-                  <span className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.16em] text-white/30">
+                  <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-white/40">
                     Outcome
                   </span>
                   <p className="text-sm md:text-base font-medium leading-relaxed text-[#B9EF82] tabular-nums max-w-[300px]">

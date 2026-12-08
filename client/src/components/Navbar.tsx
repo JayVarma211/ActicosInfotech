@@ -47,7 +47,7 @@ export default function Navbar({
   currentRoute,
   onNavigate,
   onOpenBooking,
-  dark = false,
+  dark = true,
 }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -144,7 +144,7 @@ export default function Navbar({
       ref={navRef}
       className={`sticky top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 border-b ${shell.header}`}
     >
-      <div className="max-w-[1280px] mx-auto px-6 md:px-10 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-[1280px] mx-auto px-6 md:px-10 h-20 flex items-center justify-between gap-8">
         {/* Zone 1: Acticos brand logo */}
         <a
           href="#/"
@@ -159,13 +159,13 @@ export default function Navbar({
             <img
               src={acticosLogoLight}
               alt="Acticos Infotech LLP"
-              className="h-10 sm:h-12 w-auto max-w-[210px] object-contain object-left"
+              className="h-14 sm:h-16 w-auto max-w-[260px] object-contain object-left"
             />
           ) : (
             <img
               src={acticosLogo}
               alt="Acticos Infotech LLP"
-              className="h-11 w-auto max-w-[190px] object-contain object-left"
+              className="h-14 sm:h-16 w-auto max-w-[260px] object-contain object-left"
             />
           )}
         </a>
@@ -204,7 +204,7 @@ export default function Navbar({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -6, scale: 0.985 }}
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  className={`fixed left-1/2 top-16 -translate-x-1/2 mt-2 w-[min(720px,calc(100vw-2rem))] rounded-2xl border p-4 grid grid-cols-2 gap-1 z-50 ${shell.panel}`}
+                  className={`fixed left-1/2 top-20 -translate-x-1/2 mt-2 w-[min(720px,calc(100vw-2rem))] rounded-2xl border p-4 grid grid-cols-2 gap-1 z-50 ${shell.panel}`}
                   role="menu"
                 >
                   {platformItems.map((item) => {
@@ -277,7 +277,7 @@ export default function Navbar({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -6, scale: 0.985 }}
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  className={`fixed left-1/2 top-16 -translate-x-1/2 mt-2 w-[min(560px,calc(100vw-2rem))] rounded-2xl border p-6 grid grid-cols-2 gap-6 z-50 ${shell.panel}`}
+                  className={`fixed left-1/2 top-20 -translate-x-1/2 mt-2 w-[min(560px,calc(100vw-2rem))] rounded-2xl border p-6 grid grid-cols-2 gap-6 z-50 ${shell.panel}`}
                   role="menu"
                 >
                   <div>

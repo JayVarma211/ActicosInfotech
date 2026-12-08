@@ -91,15 +91,15 @@ export function BookingModal({ isOpen, initialTopic, onClose }: BookingModalProp
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-lg rounded-2xl bg-[#0F1420] border border-white/10/10 p-6 sm:p-8 shadow-xl"
+            className="w-full max-w-lg rounded-2xl bg-[#1B1F1E] border border-white/10 p-6 sm:p-8 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/10">
           <div>
-            <p className="font-mono text-xs text-[#529d44] uppercase tracking-wider mb-1">
+            <p className="font-mono text-xs text-[#B9EF82] uppercase tracking-wider mb-1">
               Acticos Solutions Desk
             </p>
-            <h3 id="booking-modal-title" className="text-xl font-bold text-[#0B0F17]">
+            <h3 id="booking-modal-title" className="text-xl font-bold text-white">
               Schedule a Discovery Session
             </h3>
           </div>
@@ -107,7 +107,7 @@ export function BookingModal({ isOpen, initialTopic, onClose }: BookingModalProp
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="w-10 h-10 rounded-lg border border-slate-900/10 flex items-center justify-center text-slate-500 hover:text-[#0B0F17] hover:bg-slate-100 transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-lg border border-white/10 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -118,17 +118,17 @@ export function BookingModal({ isOpen, initialTopic, onClose }: BookingModalProp
             <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-6 h-6" />
             </div>
-            <h4 className="text-xl font-bold text-[#0B0F17]">Session Request Confirmed</h4>
-            <p className="text-sm text-slate-600 max-w-sm mx-auto leading-relaxed">
+            <h4 className="text-xl font-bold text-white">Session Request Confirmed</h4>
+            <p className="text-sm text-white/60 max-w-sm mx-auto leading-relaxed">
               We have logged your request for{' '}
-              <span className="font-semibold text-[#0B0F17]">{topic}</span> ({timeline}).
+              <span className="font-semibold text-white">{topic}</span> ({timeline}).
               Calendar slots have been sent to{' '}
-              <span className="font-semibold text-[#0B0F17]">{email}</span>.
+              <span className="font-semibold text-white">{email}</span>.
             </p>
             <button
               type="button"
               onClick={onClose}
-              className="mt-2 px-6 py-2.5 rounded-full bg-white text-[#080B12] text-sm font-semibold hover:bg-[#a8e223] transition-colors cursor-pointer"
+              className="mt-2 px-6 py-2.5 rounded-full bg-[#B9EF82] text-[#151818] text-sm font-semibold hover:bg-[#a9e46d] transition-colors cursor-pointer"
             >
               Done
             </button>
@@ -147,7 +147,7 @@ export function BookingModal({ isOpen, initialTopic, onClose }: BookingModalProp
             <div>
               <label
                 htmlFor="modal-topic"
-                className="block text-xs font-semibold text-slate-700 mb-1.5"
+                className="block text-xs font-semibold text-white/70 mb-1.5"
               >
                 Area of Interest
               </label>
@@ -156,7 +156,7 @@ export function BookingModal({ isOpen, initialTopic, onClose }: BookingModalProp
                 type="text"
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg bg-[#080B12] border border-white/15 text-sm text-white focus:outline-none focus:border-white"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82]"
               />
             </div>
 
@@ -164,7 +164,7 @@ export function BookingModal({ isOpen, initialTopic, onClose }: BookingModalProp
               <div>
                 <label
                   htmlFor="modal-name"
-                  className="block text-xs font-semibold text-slate-700 mb-1.5"
+                  className="block text-xs font-semibold text-white/70 mb-1.5"
                 >
                   Full Name *
                 </label>
@@ -175,13 +175,13 @@ export function BookingModal({ isOpen, initialTopic, onClose }: BookingModalProp
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Ananya Deshmukh"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#080B12] border border-white/15 text-sm text-white focus:outline-none focus:border-white"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82]"
                 />
               </div>
               <div>
                 <label
                   htmlFor="modal-email"
-                  className="block text-xs font-semibold text-slate-700 mb-1.5"
+                  className="block text-xs font-semibold text-white/70 mb-1.5"
                 >
                   Work Email *
                 </label>
@@ -192,7 +192,7 @@ export function BookingModal({ isOpen, initialTopic, onClose }: BookingModalProp
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="ananya@company.com"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#080B12] border border-white/15 text-sm text-white focus:outline-none focus:border-white"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82]"
                 />
               </div>
             </div>
@@ -201,7 +201,7 @@ export function BookingModal({ isOpen, initialTopic, onClose }: BookingModalProp
               <div>
                 <label
                   htmlFor="modal-company"
-                  className="block text-xs font-semibold text-slate-700 mb-1.5"
+                  className="block text-xs font-semibold text-white/70 mb-1.5"
                 >
                   Company
                 </label>
@@ -211,13 +211,13 @@ export function BookingModal({ isOpen, initialTopic, onClose }: BookingModalProp
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
                   placeholder="Organization name"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#080B12] border border-white/15 text-sm text-white focus:outline-none focus:border-white"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82]"
                 />
               </div>
               <div>
                 <label
                   htmlFor="modal-timeline"
-                  className="block text-xs font-semibold text-slate-700 mb-1.5"
+                  className="block text-xs font-semibold text-white/70 mb-1.5"
                 >
                   Target Timeline
                 </label>
@@ -225,7 +225,7 @@ export function BookingModal({ isOpen, initialTopic, onClose }: BookingModalProp
                   id="modal-timeline"
                   value={timeline}
                   onChange={(e) => setTimeline(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#080B12] border border-white/15 text-sm text-white focus:outline-none focus:border-white"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82]"
                 >
                   <option value="Immediate (Next 2 weeks)">Immediate (Next 2 weeks)</option>
                   <option value="Within 30 days">Within 30 days</option>
@@ -239,14 +239,14 @@ export function BookingModal({ isOpen, initialTopic, onClose }: BookingModalProp
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-full text-sm font-medium text-slate-600 hover:text-[#0B0F17] cursor-pointer"
+                className="px-4 py-2.5 rounded-full text-sm font-medium text-white/60 hover:text-white cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-6 py-2.5 rounded-full bg-white text-[#080B12] text-sm font-semibold hover:bg-slate-200 disabled:opacity-60 transition-colors cursor-pointer"
+                className="px-6 py-2.5 rounded-full bg-[#B9EF82] text-[#151818] text-sm font-semibold hover:bg-[#a9e46d] disabled:opacity-60 transition-colors cursor-pointer"
               >
                 {submitting ? 'Sending...' : 'Request Walkthrough'}
               </button>
@@ -296,13 +296,13 @@ export function LegalModal({ docKey, onClose }: LegalModalProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-lg rounded-2xl bg-[#0F1420] border border-white/10/10 p-6 sm:p-8 shadow-xl"
+            className="w-full max-w-lg rounded-2xl bg-[#1B1F1E] border border-white/10 p-6 sm:p-8 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/10">
           <div>
-            <p className="font-mono text-xs text-slate-400 mb-1">{doc.updated}</p>
-            <h3 id="legal-modal-title" className="text-xl font-bold text-[#0B0F17]">
+            <p className="font-mono text-xs text-white/40 mb-1">{doc.updated}</p>
+            <h3 id="legal-modal-title" className="text-xl font-bold text-white">
               {doc.title}
             </h3>
           </div>
@@ -310,13 +310,13 @@ export function LegalModal({ docKey, onClose }: LegalModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close legal policy"
-            className="w-10 h-10 rounded-lg border border-slate-900/10 flex items-center justify-center text-slate-500 hover:text-[#0B0F17] hover:bg-slate-100 transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-lg border border-white/10 flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="mt-5 space-y-3 text-sm text-slate-600 leading-relaxed">
+        <div className="mt-5 space-y-3 text-sm text-white/60 leading-relaxed">
           {doc.body.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -326,7 +326,7 @@ export function LegalModal({ docKey, onClose }: LegalModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-full bg-white text-[#080B12] text-sm font-semibold hover:bg-[#a8e223] transition-colors cursor-pointer"
+            className="px-5 py-2 rounded-full bg-[#B9EF82] text-[#151818] text-sm font-semibold hover:bg-[#a9e46d] transition-colors cursor-pointer"
           >
             Close
           </button>

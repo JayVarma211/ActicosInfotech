@@ -24,5 +24,6 @@ router.put('/services/:slug', AdminController.upsertService);
 router.put('/seo/:pageKey', AdminController.upsertSeo);
 router.put('/images/:slotKey', AdminController.upsertImage);
 router.delete('/images/:id', AdminController.deleteImage);
+router.put('/settings', AdminController.updateSettings);
 
 export default router;

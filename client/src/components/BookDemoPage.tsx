@@ -20,6 +20,7 @@ import {
   VERTICALS,
 } from '../data/acticosData';
 import { postApi } from '../utils/api';
+import { useCms } from '../cms/CmsProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -77,6 +78,7 @@ const DEMO_FAQS = [
 
 export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageProps) {
   const pageRef = useRef<HTMLDivElement>(null);
+  const { contact } = useCms();
 
   const [selectedTrack, setSelectedTrack] = useState<string>(() =>
     initialTopic && initialTopic !== 'Platform Demo' ? initialTopic : DEMO_TRACKS[0]
@@ -191,26 +193,26 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
   };
 
   return (
-    <div ref={pageRef} className="bg-[#F7F7F4] text-[#0B0F17] min-h-[80vh]">
+    <div ref={pageRef} className="bg-[#151818] text-white min-h-[80vh]">
       {/* 1. Split Hero + Interactive Scheduler */}
-      <section className="pt-12 pb-20 md:pt-16 md:pb-24 border-b border-slate-900/10">
+      <section className="pt-12 pb-20 md:pt-16 md:pb-24 border-b border-white/10">
         <div className="max-w-[1280px] mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Narrative & Session Blueprint */}
           <div className="lg:col-span-5 space-y-8">
             <div>
-              <p className="demo-reveal text-xs font-medium tracking-[0.14em] text-slate-500 uppercase mb-3">
+              <p className="demo-reveal text-xs font-medium tracking-[0.14em] text-white/45 uppercase mb-3">
                 Acticos Solutions Desk · 30-Minute Live Session
               </p>
               <h1
-                className="demo-reveal font-bold tracking-[-0.03em] leading-[1.05] text-[#0B0F17] mb-5"
+                className="demo-reveal font-bold tracking-[-0.03em] leading-[1.05] text-white mb-5"
                 style={{ fontSize: 'clamp(2.35rem, 3.8vw, 3.55rem)' }}
               >
                 See Acticos in live{' '}
-                <span className="font-editorial-italic text-[#529d44] font-medium">
+                <span className="font-editorial-italic text-[#B9EF82] font-medium">
                   operation.
                 </span>
               </h1>
-              <p className="demo-reveal text-base text-slate-600 leading-relaxed">
+              <p className="demo-reveal text-base text-white/60 leading-relaxed">
                 Pick a time slot to walk through Unified Inbox, 90-second WhatsApp-to-SMS
                 failover, Supportix, VoiceX, or a tailored software, creative, and growth
                 scope directly with our leads.
@@ -218,8 +220,8 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
             </div>
 
             {/* What the 30-Min Call Covers */}
-            <div className="demo-reveal rounded-2xl bg-white border border-slate-900/8 p-6 space-y-5">
-              <div className="text-xs font-mono uppercase tracking-wider text-slate-500">
+            <div className="demo-reveal rounded-2xl bg-[#1B1F1E] border border-white/10 p-6 space-y-5">
+              <div className="text-xs font-mono uppercase tracking-wider text-white/45">
                 Session Agenda
               </div>
 
@@ -243,14 +245,14 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                 ].map((item) => (
                   <div
                     key={item.step}
-                    className="flex items-start gap-3.5 pb-4 border-b border-slate-900/10 last:border-b-0 last:pb-0"
+                    className="flex items-start gap-3.5 pb-4 border-b border-white/10 last:border-b-0 last:pb-0"
                   >
-                    <span className="font-mono text-xs font-semibold text-[#0B0F17] tabular-nums pt-0.5">
+                    <span className="font-mono text-xs font-semibold text-white tabular-nums pt-0.5">
                       {item.step}
                     </span>
                     <div>
                       <div className="text-sm font-bold text-white">{item.title}</div>
-                      <p className="text-xs text-slate-600 leading-relaxed mt-0.5">
+                      <p className="text-xs text-white/60 leading-relaxed mt-0.5">
                         {item.detail}
                       </p>
                     </div>
@@ -260,7 +262,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
             </div>
 
             {/* Studio Snapshot + Direct Line */}
-            <div className="demo-reveal rounded-2xl overflow-hidden border border-slate-900/10 bg-[#080B12] text-white">
+            <div className="demo-reveal rounded-2xl overflow-hidden border border-white/10 bg-[#080B12] text-white">
               <div className="relative h-36 overflow-hidden">
                 <img
                   src={HERO_STUDIO_IMAGE}
@@ -271,43 +273,50 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                 <div className="absolute inset-0 bg-gradient-to-t from-[#080B12] via-[#080B12]/50 to-transparent" />
                 <div className="absolute bottom-3 left-5 right-5 flex items-center justify-between text-xs">
                   <span className="font-mono text-white">Mumbai Studio · Direct Desk</span>
-                  <span className="text-slate-300">Mon – Fri</span>
+                  <span className="text-white/55">Mon – Fri</span>
                 </div>
               </div>
-              <div className="p-5 space-y-2.5 text-xs text-slate-300">
+              <div className="p-5 space-y-2.5 text-xs text-white/55">
+                <div className="text-lg font-bold text-white pb-0.5">
+                  {contact.companyName}
+                </div>
                 <div className="flex items-center gap-2.5">
                   <Mail className="w-3.5 h-3.5 text-white shrink-0" />
-                  <a href="mailto:acticosinfotech@gmail.com" className="hover:text-white">
-                    acticosinfotech@gmail.com
+                  <a href={`mailto:${contact.email}`} className="hover:text-white break-all">
+                    {contact.email}
                   </a>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <Phone className="w-3.5 h-3.5 text-white shrink-0" />
-                  <a href="tel:+919930344130" className="hover:text-white tabular-nums">
-                    +91 99303 44130
+                  <a
+                    href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}
+                    className="hover:text-white tabular-nums"
+                  >
+                    {contact.phone}
                   </a>
                 </div>
                 <div className="flex items-start gap-2.5">
                   <MapPin className="w-3.5 h-3.5 text-white shrink-0 mt-0.5" />
-                  <div className="space-y-1.5 leading-relaxed">
-                    <div>
-                      <span className="text-white font-medium">Registered Address</span> –{' '}
-                      B-202, Raj heights, MG Road, Vora Colony, Kandivali West,
-                      Mumbai-400067, Maharashtra
-                    </div>
-                    <div>
-                      <span className="text-white font-medium">
-                        Broadcasting &amp; Sports Operations Office
-                      </span>{' '}
-                      – 410, Sanjar Enclave, Opp PVR Milap Theatre, Kandivali West,
-                      Mumbai-400067, Maharashtra
-                    </div>
-                    <div>
-                      <span className="text-white font-medium">
-                        Event Marketing &amp; Experience Centre
-                      </span>{' '}
-                      – Gokuldas Khimji Bunglow, 1st Floor, Opp Lata Hotel, Jethava Nagar,
-                      Kandivali West, Mumbai-400067, Maharashtra
+                  <div className="leading-relaxed">
+                    <div className="space-y-1.5">
+                      <div>
+                        <span className="text-white font-medium">
+                          {contact.address1Label}
+                        </span>
+                        <p className="text-white/55">{contact.address1}</p>
+                      </div>
+                      <div>
+                        <span className="text-white font-medium">
+                          {contact.address2Label}
+                        </span>
+                        <p className="text-white/55">{contact.address2}</p>
+                      </div>
+                      <div>
+                        <span className="text-white font-medium">
+                          {contact.address3Label}
+                        </span>
+                        <p className="text-white/55">{contact.address3}</p>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -317,42 +326,42 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
 
           {/* Right Interactive Booking Console */}
           <div className="lg:col-span-7 demo-reveal">
-            <div className="rounded-2xl bg-[#EFEFE9] border border-slate-900/8/10 p-6 sm:p-9">
+            <div className="rounded-2xl bg-[#1B1F1E] border border-white/10 p-6 sm:p-9">
               {confirmed ? (
                 <div className="py-10 text-center space-y-6">
-                  <div className="w-14 h-14 rounded-full bg-[#B8F135]/25 text-[#0B0F17] flex items-center justify-center mx-auto">
+                  <div className="w-14 h-14 rounded-full bg-[#B9EF82]/15 text-[#B9EF82] flex items-center justify-center mx-auto">
                     <CheckCircle2 className="w-7 h-7" />
                   </div>
                   <div className="space-y-2">
-                    <div className="font-mono text-xs text-[#529d44] uppercase tracking-wider">
+                    <div className="font-mono text-xs text-[#B9EF82] uppercase tracking-wider">
                       Walkthrough Scheduled
                     </div>
-                    <h2 className="text-2xl md:text-3xl font-bold text-[#0B0F17]">
+                    <h2 className="text-2xl md:text-3xl font-bold text-white">
                       You&rsquo;re booked, {fullName}.
                     </h2>
-                    <p className="text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
+                    <p className="text-sm text-white/55 max-w-md mx-auto leading-relaxed">
                       A calendar invite and meeting link for your 30-minute walkthrough have
                       been prepared for{' '}
-                      <span className="font-semibold text-[#0B0F17]">{workEmail}</span>.
+                      <span className="font-semibold text-white">{workEmail}</span>.
                     </p>
                   </div>
 
-                  <div className="max-w-md mx-auto rounded-xl bg-[#F7F7F4] border border-slate-900/10 p-5 text-left space-y-3 text-sm">
-                    <div className="flex items-center justify-between gap-4 pb-2.5 border-b border-slate-900/10">
-                      <span className="text-slate-500">Focus Track</span>
-                      <span className="font-semibold text-[#0B0F17] text-right">
+                  <div className="max-w-md mx-auto rounded-xl bg-[#151818] border border-white/10 p-5 text-left space-y-3 text-sm">
+                    <div className="flex items-center justify-between gap-4 pb-2.5 border-b border-white/10">
+                      <span className="text-white/45">Focus Track</span>
+                      <span className="font-semibold text-white text-right">
                         {selectedTrack}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between gap-4 pb-2.5 border-b border-slate-900/10">
-                      <span className="text-slate-500">Date &amp; Time</span>
-                      <span className="font-semibold text-[#0B0F17] tabular-nums text-right">
+                    <div className="flex items-center justify-between gap-4 pb-2.5 border-b border-white/10">
+                      <span className="text-white/45">Date &amp; Time</span>
+                      <span className="font-semibold text-white tabular-nums text-right">
                         {selectedDayObj.label} · {selectedTime}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-4">
-                      <span className="text-slate-500">Scale / Engagement</span>
-                      <span className="font-medium text-[#0B0F17] text-right">
+                      <span className="text-white/45">Scale / Engagement</span>
+                      <span className="font-medium text-white text-right">
                         {teamScale}
                       </span>
                     </div>
@@ -365,14 +374,14 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                         setConfirmed(false);
                         setNotes('');
                       }}
-                      className="px-5 py-2.5 rounded-full border border-white/15 text-sm font-semibold text-[#0B0F17] hover:bg-slate-50 transition-colors cursor-pointer"
+                      className="px-5 py-2.5 rounded-full border border-white/20 text-sm font-semibold text-white hover:bg-white/10 transition-colors cursor-pointer"
                     >
                       Modify or book another slot
                     </button>
                     <button
                       type="button"
                       onClick={() => onNavigate({ type: 'home' })}
-                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#0B0F17] text-white text-sm font-semibold hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#B9EF82] text-[#151818] text-sm font-semibold hover:bg-[#a9e46d] transition-colors cursor-pointer"
                     >
                       <span>Back to Overview</span>
                       <ArrowRight className="w-4 h-4 text-white" />
@@ -384,10 +393,10 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                   {/* Step 1: Track Selection */}
                   <div>
                     <div className="flex items-center justify-between gap-4 mb-3">
-                      <label className="text-xs font-mono uppercase tracking-wider text-slate-500">
+                      <label className="text-xs font-mono uppercase tracking-wider text-white/45">
                         01 · Select Focus Area
                       </label>
-                      <span className="text-xs font-medium text-[#529d44]">
+                      <span className="text-xs font-medium text-[#B9EF82]">
                         {selectedTrack}
                       </span>
                     </div>
@@ -401,8 +410,8 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                             onClick={() => setSelectedTrack(track)}
                             className={`px-4 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold border transition-colors flex items-center justify-between gap-2 cursor-pointer ${
                               active
-                                ? 'bg-[#B8F135] text-[#0B0F17] border-[#0B0F17]/20'
-                                : 'bg-[#F7F7F4] text-[#0B0F17] border-slate-900/10 hover:border-slate-900/25'
+                                ? 'bg-[#B8F135] text-[#151818] border-[#B8F135]'
+                                : 'bg-[#151818] text-white border-white/10 hover:border-white/30'
                             }`}
                           >
                             <span className="truncate">{track}</span>
@@ -416,13 +425,13 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                   </div>
 
                   {/* Step 2: Date & Time Picker */}
-                  <div className="pt-6 border-t border-slate-900/10 space-y-4">
+                  <div className="pt-6 border-t border-white/10 space-y-4">
                     <div className="flex items-center justify-between gap-4">
-                      <span className="text-xs font-mono uppercase tracking-wider text-slate-500 inline-flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-[#529d44]" />
+                      <span className="text-xs font-mono uppercase tracking-wider text-white/45 inline-flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-[#B9EF82]" />
                         <span>02 · Preferred Date &amp; Time (IST)</span>
                       </span>
-                      <span className="text-xs text-slate-500 inline-flex items-center gap-1 tabular-nums">
+                      <span className="text-xs text-white/45 inline-flex items-center gap-1 tabular-nums">
                         <Clock className="w-3.5 h-3.5" />
                         <span>30 mins</span>
                       </span>
@@ -438,8 +447,8 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                             onClick={() => setSelectedDayId(d.id)}
                             className={`p-3 rounded-xl border text-center transition-colors cursor-pointer ${
                               active
-                                ? 'bg-[#B8F135] text-[#0B0F17] border-[#0B0F17]/20'
-                                : 'bg-[#F7F7F4] border-slate-900/10 text-[#0B0F17] hover:bg-slate-100'
+                                ? 'bg-[#B8F135] text-[#151818] border-[#B8F135]'
+                                : 'bg-[#151818] border-white/10 text-white hover:bg-white/10'
                             }`}
                           >
                             <div className="text-[11px] font-medium opacity-75">{d.day}</div>
@@ -461,8 +470,8 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                             onClick={() => setSelectedTime(time)}
                             className={`py-2.5 px-3 rounded-lg border text-xs font-semibold tabular-nums transition-colors cursor-pointer whitespace-nowrap ${
                               active
-                                ? 'bg-[#529d44] text-white border-[#529d44]'
-                                : 'bg-[#F7F7F4] text-[#0B0F17] border-slate-900/12 hover:border-slate-900/30'
+                                ? 'bg-[#B9EF82] text-[#151818] border-[#B9EF82]'
+                                : 'bg-[#151818] text-white border-white/15 hover:border-white/35'
                             }`}
                           >
                             {time}
@@ -473,8 +482,8 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                   </div>
 
                   {/* Step 3: Contact Details */}
-                  <div className="pt-6 border-t border-slate-900/10 space-y-4">
-                    <div className="text-xs font-mono uppercase tracking-wider text-slate-500">
+                  <div className="pt-6 border-t border-white/10 space-y-4">
+                    <div className="text-xs font-mono uppercase tracking-wider text-white/45">
                       03 · Your Details
                     </div>
 
@@ -491,7 +500,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                       <div>
                         <label
                           htmlFor="demo-name"
-                          className="block text-xs font-semibold text-[#0B0F17] mb-1.5"
+                          className="block text-xs font-semibold text-white mb-1.5"
                         >
                           Full Name *
                         </label>
@@ -502,14 +511,14 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                           value={fullName}
                           onChange={(e) => setFullName(e.target.value)}
                           placeholder="Ananya Deshmukh"
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-[#F7F7F4] border border-slate-900/12 text-sm text-[#0B0F17] focus:outline-none focus:border-[#B8F135]"
+                          className="w-full px-3.5 py-2.5 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82]"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="demo-email"
-                          className="block text-xs font-semibold text-[#0B0F17] mb-1.5"
+                          className="block text-xs font-semibold text-white mb-1.5"
                         >
                           Work Email *
                         </label>
@@ -520,7 +529,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                           value={workEmail}
                           onChange={(e) => setWorkEmail(e.target.value)}
                           placeholder="ananya@company.com"
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-[#F7F7F4] border border-slate-900/12 text-sm text-[#0B0F17] focus:outline-none focus:border-[#B8F135]"
+                          className="w-full px-3.5 py-2.5 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82]"
                         />
                       </div>
                     </div>
@@ -529,7 +538,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                       <div>
                         <label
                           htmlFor="demo-company"
-                          className="block text-xs font-semibold text-[#0B0F17] mb-1.5"
+                          className="block text-xs font-semibold text-white mb-1.5"
                         >
                           Company
                         </label>
@@ -539,14 +548,14 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                           value={company}
                           onChange={(e) => setCompany(e.target.value)}
                           placeholder="Organization name"
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-[#F7F7F4] border border-slate-900/12 text-sm text-[#0B0F17] focus:outline-none focus:border-[#B8F135]"
+                          className="w-full px-3.5 py-2.5 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82]"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="demo-phone"
-                          className="block text-xs font-semibold text-[#0B0F17] mb-1.5"
+                          className="block text-xs font-semibold text-white mb-1.5"
                         >
                           Phone / WhatsApp
                         </label>
@@ -556,14 +565,14 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
                           placeholder="+91 98200 00000"
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-[#F7F7F4] border border-slate-900/12 text-sm text-[#0B0F17] focus:outline-none focus:border-[#B8F135]"
+                          className="w-full px-3.5 py-2.5 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82]"
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="demo-scale"
-                          className="block text-xs font-semibold text-[#0B0F17] mb-1.5"
+                          className="block text-xs font-semibold text-white mb-1.5"
                         >
                           Team / Scope
                         </label>
@@ -571,7 +580,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                           id="demo-scale"
                           value={teamScale}
                           onChange={(e) => setTeamScale(e.target.value)}
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-[#F7F7F4] border border-slate-900/12 text-sm text-[#0B0F17] focus:outline-none focus:border-[#B8F135]"
+                          className="w-full px-3.5 py-2.5 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82]"
                         >
                           {VOLUME_OPTIONS.map((opt) => (
                             <option key={opt} value={opt}>
@@ -585,7 +594,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                     <div>
                       <label
                         htmlFor="demo-notes"
-                        className="block text-xs font-semibold text-[#0B0F17] mb-1.5"
+                        className="block text-xs font-semibold text-white mb-1.5"
                       >
                         What would you like us to prepare? (Optional)
                       </label>
@@ -595,20 +604,20 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         placeholder="Share specific integrations, monthly message volume, or launch targets..."
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-[#F7F7F4] border border-slate-900/12 text-sm text-[#0B0F17] focus:outline-none focus:border-[#B8F135] resize-none"
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82] resize-none"
                       />
                     </div>
                   </div>
 
                   <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="text-xs text-slate-500 tabular-nums">
-                      Selected: <strong className="text-[#0B0F17]">{selectedDayObj.label}</strong>{' '}
-                      at <strong className="text-[#0B0F17]">{selectedTime}</strong>
+                    <div className="text-xs text-white/45 tabular-nums">
+                      Selected: <strong className="text-white">{selectedDayObj.label}</strong>{' '}
+                      at <strong className="text-white">{selectedTime}</strong>
                     </div>
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex items-center justify-center gap-2.5 pl-6 pr-2.5 py-2.5 rounded-full bg-[#0B0F17] text-white text-sm font-semibold hover:bg-slate-800 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2.5 pl-6 pr-2.5 py-2.5 rounded-full bg-[#B9EF82] text-[#151818] text-sm font-semibold hover:bg-[#a9e46d] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <span>{submitting ? 'Confirming...' : 'Confirm Live Demo Slot'}</span>
                       <span className="w-8 h-8 rounded-full bg-[#B8F135] text-[#0B0F17] flex items-center justify-center">
@@ -626,7 +635,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
       {/* 2. Dark Interactive Walkthrough Module Explorer */}
       <section className="demo-modules-band bg-[#080B12] text-white py-20 md:py-24">
         <div className="max-w-[1280px] mx-auto px-6 md:px-10">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 border-b border-slate-900/10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 border-b border-white/10">
             <div>
               <p className="font-mono text-xs tracking-[0.14em] text-white uppercase mb-3">
                 Live Sandbox Preview
@@ -638,7 +647,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                 Inspect what we demonstrate live on your call.
               </h2>
             </div>
-            <p className="text-sm text-slate-300 max-w-md">
+            <p className="text-sm text-white/55 max-w-md">
               Select any product or communication module to see the capabilities we walk
               through in real time.
             </p>
@@ -656,7 +665,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                     className={`demo-scroll-card p-4 rounded-xl border text-left transition-colors cursor-pointer ${
                       active
                         ? 'bg-[#0F1420] border-[#B8F135]/60 text-white'
-                        : 'bg-transparent border-white/10 text-slate-300 hover:bg-white/5'
+                        : 'bg-transparent border-white/10 text-white/55 hover:bg-white/5'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-3">
@@ -665,7 +674,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                         {mod.latencyOrSpec}
                       </span>
                     </div>
-                    <div className="text-xs text-slate-400 mt-1">{mod.category}</div>
+                    <div className="text-xs text-white/40 mt-1">{mod.category}</div>
                   </button>
                 );
               })}
@@ -699,7 +708,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                 </button>
               </div>
 
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+              <p className="text-sm sm:text-base text-white/55 leading-relaxed">
                 {activeModule.summary}
               </p>
 
@@ -717,7 +726,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                 ))}
               </div>
 
-              <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
+              <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs text-white/40">
                 <span>Need a custom service practice demo instead?</span>
                 <div className="flex flex-wrap gap-3">
                   {VERTICALS.map((v) => (
@@ -725,7 +734,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                       key={v.id}
                       type="button"
                       onClick={() => onNavigate({ type: 'vertical', id: v.id })}
-                      className="text-slate-200 hover:text-white transition-colors cursor-pointer"
+                      className="text-white/75 hover:text-white transition-colors cursor-pointer"
                     >
                       {v.title}
                     </button>
@@ -742,19 +751,19 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
       <section className="py-20 md:py-24">
         <div className="max-w-[1280px] mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-5">
-            <p className="text-xs font-medium tracking-[0.14em] text-slate-500 uppercase mb-2">
+            <p className="text-xs font-medium tracking-[0.14em] text-white/45 uppercase mb-2">
               Before We Meet
             </p>
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-[#0B0F17] mb-3">
+            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-white mb-3">
               Common questions ahead of a walkthrough.
             </h2>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-white/60 leading-relaxed">
               Need immediate answers for procurement or technical security review? Email{' '}
               <a
-                href="mailto:acticosinfotech@gmail.com"
-                className="text-[#529d44] font-semibold hover:underline"
+                href={`mailto:${contact.email}`}
+                className="text-[#B9EF82] font-semibold hover:underline"
               >
-                acticosinfotech@gmail.com
+                {contact.email}
               </a>
               .
             </p>
@@ -766,7 +775,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
               return (
                 <div
                   key={item.q}
-                  className="rounded-2xl bg-white border border-slate-900/8 overflow-hidden"
+                  className="rounded-2xl bg-[#1B1F1E] border border-white/10 overflow-hidden"
                 >
                   <button
                     type="button"
@@ -774,11 +783,11 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                     onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
                     className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer"
                   >
-                    <span className="text-sm sm:text-base font-bold text-[#0B0F17]">
+                    <span className="text-sm sm:text-base font-bold text-white">
                       {item.q}
                     </span>
                     <ChevronDown
-                      className={`w-4 h-4 text-slate-500 shrink-0 transition-transform duration-150 ${
+                      className={`w-4 h-4 text-white/45 shrink-0 transition-transform duration-150 ${
                         isOpen ? 'rotate-180' : ''
                       }`}
                     />
@@ -792,7 +801,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                         transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                         className="overflow-hidden"
                       >
-                        <div className="px-5 sm:px-6 pb-5 sm:pb-6 text-sm text-slate-600 leading-relaxed border-t border-slate-900/10 pt-4">
+                        <div className="px-5 sm:px-6 pb-5 sm:pb-6 text-sm text-white/60 leading-relaxed border-t border-white/10 pt-4">
                           {item.a}
                         </div>
                       </motion.div>

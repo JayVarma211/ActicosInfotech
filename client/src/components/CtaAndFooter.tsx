@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, CheckCircle2, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, CheckCircle2, MessageCircle } from 'lucide-react';
 import { PageRoute } from '../data/acticosData';
 import { useCms } from '../cms/CmsProvider';
 import { postApi } from '../utils/api';
+import acticosLogoLight from '../assets/images/acticos-logo-light.png';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -33,7 +34,7 @@ export default function CtaAndFooter({
   const [phone, setPhone] = useState('');
   const [interest, setInterest] = useState('');
   const [message, setMessage] = useState('');
-  const { services } = useCms();
+  const { services, contact } = useCms();
   const interestOptions = useMemo(
     () => [...services.map((service) => service.title), ...PLATFORM_OPTIONS],
     [services]
@@ -124,30 +125,30 @@ export default function CtaAndFooter({
         <section
           id="contact"
           ref={ctaRef}
-          className="py-24 md:py-32 border-b border-white/10 scroll-mt-16"
+          className="py-24 md:py-32 border-b border-white/10 scroll-mt-20"
         >
-          <div className="max-w-[1280px] mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            {/* Left Narrative */}
-            <div className="lg:col-span-6">
+          <div className="max-w-[1280px] mx-auto px-6 md:px-10">
+            {/* Intro */}
+            <div className="max-w-4xl">
               <p className="cta-reveal text-xs font-medium tracking-[0.16em] text-[#B9EF82] uppercase mb-4">
                 Start a Project
               </p>
               <h2
-                className="cta-reveal font-bold tracking-[-0.025em] leading-[1.06] text-white mb-6"
-                style={{ fontSize: 'clamp(2.2rem, 3.8vw, 3.5rem)' }}
+                className="cta-reveal font-bold tracking-[-0.025em] leading-[1.04] text-white mb-6"
+                style={{ fontSize: 'clamp(2.4rem, 4.6vw, 3.9rem)' }}
               >
                 Have an idea? Let&rsquo;s build something{' '}
                 <span className="font-editorial-italic text-[#B9EF82] font-medium">
                   Great.
                 </span>
               </h2>
-              <p className="cta-reveal text-base md:text-lg text-white/60 leading-relaxed max-w-xl mb-8">
+              <p className="cta-reveal text-base md:text-lg text-white/60 leading-relaxed max-w-2xl mb-9">
                 Whether you are launching a new digital product, deploying WhatsApp and AI
                 workflows, or aligning creative and growth campaigns, our team is ready to
                 scope your next milestone.
               </p>
 
-              <div className="cta-reveal flex flex-wrap items-center gap-4 mb-12">
+              <div className="cta-reveal flex flex-wrap items-center gap-4">
                 <button
                   type="button"
                   onClick={() => onOpenBooking('Platform Walkthrough')}
@@ -159,57 +160,84 @@ export default function CtaAndFooter({
                   </span>
                 </button>
               </div>
+            </div>
 
+            <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
               {/* Direct Contact Details */}
-              <div className="cta-reveal space-y-3 pt-8 border-t border-white/10 text-sm text-white/60">
-                <div className="flex items-center gap-3">
-                  <Mail className="w-4 h-4 text-white shrink-0" />
-                  <a
-                    href="mailto:acticosinfotech@gmail.com"
-                    className="hover:text-white transition-colors"
-                  >
-                    acticosinfotech@gmail.com
-                  </a>
+              <div className="lg:col-span-5 cta-reveal pt-10 border-t border-white/10">
+                <div className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-[#B9EF82] mb-3">
+                  Reach us directly
                 </div>
-                <div className="flex items-center gap-3">
-                  <Phone className="w-4 h-4 text-white shrink-0" />
-                  <a
-                    href="tel:+919930344130"
-                    className="hover:text-white transition-colors tabular-nums"
-                  >
-                    +91 99303 44130
-                  </a>
+                <h3 className="text-3xl sm:text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-white mb-8">
+                  {contact.companyName}
+                </h3>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div>
+                    <div className="text-xs font-semibold uppercase tracking-[0.12em] text-white/40 mb-2">
+                      Call
+                    </div>
+                    <a
+                      href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}
+                      className="block text-base font-medium text-white tabular-nums transition-colors hover:text-[#B9EF82]"
+                    >
+                      {contact.phone}
+                    </a>
+                    <div className="text-xs text-white/35 mt-2">{contact.phoneHours}</div>
+                  </div>
+                  <div>
+                    <div className="text-xs font-semibold uppercase tracking-[0.12em] text-white/40 mb-2">
+                      Email
+                    </div>
+                    <a
+                      href={`mailto:${contact.email}`}
+                      className="block text-base font-medium text-white break-all transition-colors hover:text-[#B9EF82]"
+                    >
+                      {contact.email}
+                    </a>
+                  </div>
                 </div>
-                <div className="flex items-start gap-3">
-                  <MapPin className="w-4 h-4 text-white shrink-0 mt-0.5" />
-                  <div className="space-y-2 leading-relaxed">
-                    <div>
-                      <span className="text-white font-medium">Registered Address</span> –{' '}
-                      B-202, Raj heights, MG Road, Vora Colony, Kandivali West,
-                      Mumbai-400067, Maharashtra, India
+
+                <a
+                  href={`https://wa.me/${contact.whatsapp.replace(/\D/g, '')}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/[0.06] border border-white/15 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  Chat on WhatsApp
+                </a>
+
+                <div className="mt-8 pt-8 border-t border-white/10">
+                  <div className="text-xs font-semibold uppercase tracking-[0.12em] text-white/40 mb-2">
+                    Office
+                  </div>
+                  <div className="divide-y divide-white/10">
+                    <div className="py-4 text-sm leading-relaxed text-white/60">
+                      <div className="text-white font-semibold mb-1">
+                        {contact.address1Label}
+                      </div>
+                      <p>{contact.address1}</p>
                     </div>
-                    <div>
-                      <span className="text-white font-medium">
-                        Broadcasting &amp; Sports Operations Office
-                      </span>{' '}
-                      – 410, Sanjar Enclave, Opp PVR Milap Theatre, Kandivali West,
-                      Mumbai-400067, Maharashtra, India
+                    <div className="py-4 text-sm leading-relaxed text-white/60">
+                      <div className="text-white font-semibold mb-1">
+                        {contact.address2Label}
+                      </div>
+                      <p>{contact.address2}</p>
                     </div>
-                    <div>
-                      <span className="text-white font-medium">
-                        Event Marketing &amp; Experience Centre
-                      </span>{' '}
-                      – Gokuldas Khimji Bunglow, 1st Floor, Opp Lata Hotel, Jethava Nagar,
-                      Kandivali West, Mumbai-400067, Maharashtra, India
+                    <div className="py-4 text-sm leading-relaxed text-white/60">
+                      <div className="text-white font-semibold mb-1">
+                        {contact.address3Label}
+                      </div>
+                      <p>{contact.address3}</p>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Right: Validated Lead Capture Form */}
-            <div className="lg:col-span-6 cta-reveal">
-              <div className="rounded-2xl bg-[#1B1F1E] border border-white/10 p-6 sm:p-8">
+              {/* Lead capture form */}
+              <div className="lg:col-span-7 cta-reveal">
+                <div className="rounded-2xl bg-[#1B1F1E] border border-white/10 p-7 sm:p-9">
                 {submitted ? (
                   <div className="py-10 text-center space-y-4">
                     <div className="w-12 h-12 rounded-full bg-[#B9EF82]/15 text-[#B9EF82] flex items-center justify-center mx-auto">
@@ -222,8 +250,7 @@ export default function CtaAndFooter({
                       Thank you for reaching out regarding{' '}
                       <span className="text-white font-medium">{interest}</span>. Our
                       solutions desk will reply to{' '}
-                      <span className="text-white font-medium">{email}</span> within one
-                      business day.
+                      <span className="text-white font-medium">{email}</span> shortly.
                     </p>
                     <div className="pt-4">
                       <button
@@ -242,10 +269,15 @@ export default function CtaAndFooter({
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} noValidate className="space-y-4">
-                    <div className="pb-2 border-b border-white/10">
-                      <h3 className="text-lg font-bold text-white">Send a Project Brief</h3>
-                      <p className="text-xs text-white/40 mt-1">
+                  <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                    <div className="pb-5 border-b border-white/10">
+                      <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#B9EF82] mb-2">
+                        Project Brief
+                      </div>
+                      <h3 className="text-xl sm:text-2xl font-bold text-white">
+                        Send a Project Brief
+                      </h3>
+                      <p className="text-sm text-white/40 leading-relaxed mt-1.5">
                         Direct response from our leadership and engineering team.
                       </p>
                     </div>
@@ -274,7 +306,7 @@ export default function CtaAndFooter({
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           placeholder="Rohan Kulkarni"
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82]"
+                          className="w-full px-4 py-3 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82]"
                         />
                       </div>
                       <div>
@@ -291,7 +323,7 @@ export default function CtaAndFooter({
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="rohan@company.com"
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82]"
+                          className="w-full px-4 py-3 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82]"
                         />
                       </div>
                     </div>
@@ -310,7 +342,7 @@ export default function CtaAndFooter({
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
                           placeholder="+91 98200 00000"
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82]"
+                          className="w-full px-4 py-3 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82]"
                         />
                       </div>
                       <div>
@@ -324,7 +356,7 @@ export default function CtaAndFooter({
                           id="lead-interest"
                           value={interest}
                           onChange={(e) => setInterest(e.target.value)}
-                          className="w-full px-3.5 py-2.5 rounded-lg bg-[#151818] border border-white/15 text-sm text-white focus:outline-none focus:border-white"
+                          className="w-full px-4 py-3 rounded-lg bg-[#151818] border border-white/15 text-sm text-white focus:outline-none focus:border-white"
                         >
                           {interestOptions.map((opt) => (
                             <option key={opt} value={opt}>
@@ -344,25 +376,29 @@ export default function CtaAndFooter({
                       </label>
                       <textarea
                         id="lead-message"
-                        rows={3}
+                        rows={5}
                         required
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
                         placeholder="Share your goals, target launch window, or communication volume..."
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82] resize-none"
+                        className="w-full px-4 py-3 rounded-lg bg-[#151818] border border-white/15 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#B9EF82] resize-none"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full py-3 px-6 rounded-full bg-[#B9EF82] text-[#151818] text-sm font-semibold hover:bg-[#a9e46d] disabled:opacity-60 transition-colors cursor-pointer"
+                      className="w-full py-3.5 px-6 rounded-full bg-[#B9EF82] text-[#151818] text-sm font-semibold hover:bg-[#a9e46d] disabled:opacity-60 transition-colors cursor-pointer"
                     >
                       {submitting ? 'Sending...' : 'Send Project Brief'}
                     </button>
+                    <p className="text-[11px] text-center text-white/35 leading-relaxed">
+                      Your details are used only to respond to this enquiry.
+                    </p>
                   </form>
                 )}
               </div>
+            </div>
             </div>
           </div>
         </section>
@@ -373,9 +409,11 @@ export default function CtaAndFooter({
         <div className="max-w-[1280px] mx-auto px-6 md:px-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-14 border-b border-white/10">
             <div className="lg:col-span-4 space-y-4">
-              <div className="text-xl font-bold tracking-tight text-white">
-                Acticos Infotech LLP
-              </div>
+              <img
+                src={acticosLogoLight}
+                alt="Acticos Infotech LLP"
+                className="h-14 w-auto max-w-[250px] object-contain object-left"
+              />
               <p className="text-sm text-white/55 leading-relaxed max-w-xs">
                 Technology that connects, creates, and accelerates measurable business
                 growth.

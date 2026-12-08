@@ -61,7 +61,7 @@ export default function ProcessSection({ onOpenBooking }: ProcessSectionProps) {
     <section
       id="process"
       ref={sectionRef}
-      className="bg-[#101312] text-white py-24 md:py-32 border-b border-white/10 scroll-mt-16"
+      className="bg-[#101312] text-white py-24 md:py-32 border-b border-white/10 scroll-mt-20"
     >
       <div className="max-w-[1280px] mx-auto px-6 md:px-10">
         <div className="max-w-3xl mb-14">

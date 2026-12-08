@@ -1131,7 +1131,7 @@ export const LEGAL_DOCUMENTS: Record<string, { title: string; updated: string; b
     body: [
       'Acticos Infotech LLP collects only the contact and project inquiry details voluntarily submitted through our booking and consultation forms.',
       'We never sell client data to third-party brokers. All enterprise messaging and FileGPT document indexing runs under strict tenant isolation.',
-      'For data access or deletion requests, contact acticosinfotech@gmail.com.',
+      'For data access or deletion requests, contact sales@acticosinfotech.com.',
     ],
   },
   terms: {

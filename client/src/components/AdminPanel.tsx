@@ -9,6 +9,7 @@ import {
   Layers,
   LayoutDashboard,
   LogOut,
+  Phone,
   Plus,
   RefreshCw,
   Search,
@@ -20,6 +21,10 @@ import acticosLogo from '../assets/images/acticos-logo.png';
 import LiveActivityFeed from './LiveActivityFeed';
 import { HERO_STUDIO_IMAGE, VERTICALS } from '../data/acticosData';
 import {
+  DEFAULT_CONTACT_SETTINGS,
+  type ContactSettings,
+} from '../cms/CmsProvider';
+import {
   deleteApi,
   getApi,
   postApi,
@@ -27,7 +32,7 @@ import {
   uploadImageToStorage,
 } from '../utils/api';
 
-type AdminTab = 'overview' | 'submissions' | 'team' | 'services' | 'images' | 'seo';
+type AdminTab = 'overview' | 'submissions' | 'team' | 'services' | 'images' | 'seo' | 'contact';
 type SubmissionFilter = 'all' | 'bookings' | 'contacts' | 'careers';
 
 interface DemoBooking {
@@ -107,6 +112,11 @@ interface SiteImageRow {
   altText: string;
 }
 
+interface SettingRow {
+  key: string;
+  value: string;
+}
+
 interface OverviewData {
   counts: {
     bookings: number;
@@ -124,6 +134,7 @@ interface OverviewData {
   services: ServiceRow[];
   seo: SeoRow[];
   images?: SiteImageRow[];
+  settings?: SettingRow[];
 }
 
 const DEFAULT_SEO_PAGES: SeoRow[] = [
@@ -216,6 +227,9 @@ export default function AdminPanel() {
     altText: '',
   });
 
+  // Contact & footer settings
+  const [contactForm, setContactForm] = useState<ContactSettings>(DEFAULT_CONTACT_SETTINGS);
+
   const fetchOverview = async (activeToken = token) => {
     if (!activeToken) return;
     try {
@@ -287,6 +301,17 @@ export default function AdminPanel() {
       DEFAULT_SEO_PAGES[0];
     setSeoForm(dbMatch || fallback);
   }, [selectedSeoKey, data?.seo]);
+
+  useEffect(() => {
+    const rows = data?.settings || [];
+    if (!rows.length) return;
+    const merged = { ...DEFAULT_CONTACT_SETTINGS };
+    (Object.keys(merged) as (keyof ContactSettings)[]).forEach((key) => {
+      const match = rows.find((row) => row.key === key);
+      if (match?.value?.trim()) merged[key] = match.value;
+    });
+    setContactForm(merged);
+  }, [data?.settings]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -394,6 +419,7 @@ export default function AdminPanel() {
     { id: 'services', label: 'Services', icon: Layers },
     { id: 'images', label: 'Images', icon: ImageIcon },
     { id: 'seo', label: 'SEO Optimization', icon: Globe },
+    { id: 'contact', label: 'Contact & Footer', icon: Phone },
   ];
 
   const q = search.trim().toLowerCase();
@@ -1540,6 +1566,173 @@ export default function AdminPanel() {
                     className="px-6 py-2.5 rounded-full bg-[#B8F135] text-[#0B0F17] text-xs font-semibold hover:bg-[#a8e223] cursor-pointer"
                   >
                     Save SEO Settings
+                  </button>
+                </form>
+              </div>
+            )}
+            {tab === 'contact' && (
+              <div className="p-6 rounded-2xl bg-white border border-slate-900/10 space-y-5">
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-widest text-[#529d44] mb-1">
+                    Website Contact Details
+                  </div>
+                  <h2 className="text-lg font-bold text-[#0B0F17]">
+                    Footer, Contact Page &amp; Demo Page
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Changes saved here update the contact block above the footer, the
+                    contact page, and the Book a Demo page instantly.
+                  </p>
+                </div>
+
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                      await putApi('/admin/settings', { settings: contactForm }, token);
+                      notify('Contact & footer details updated across the website.');
+                      fetchOverview();
+                    } catch (err) {
+                      setStatusMsg(
+                        err instanceof Error ? err.message : 'Could not save settings.'
+                      );
+                    }
+                  }}
+                  className="space-y-4"
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Company Name
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={contactForm.companyName}
+                        onChange={(e) =>
+                          setContactForm({ ...contactForm, companyName: e.target.value })
+                        }
+                        className="w-full px-3.5 py-2 rounded-lg bg-[#F7F7F4] border border-slate-900/12 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Contact Email
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={contactForm.email}
+                        onChange={(e) =>
+                          setContactForm({ ...contactForm, email: e.target.value })
+                        }
+                        className="w-full px-3.5 py-2 rounded-lg bg-[#F7F7F4] border border-slate-900/12 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Phone Number
+                      </label>
+                      <input
+                        type="tel"
+                        required
+                        value={contactForm.phone}
+                        onChange={(e) =>
+                          setContactForm({ ...contactForm, phone: e.target.value })
+                        }
+                        placeholder="+91 99303 44130"
+                        className="w-full px-3.5 py-2 rounded-lg bg-[#F7F7F4] border border-slate-900/12 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        WhatsApp Number
+                      </label>
+                      <input
+                        type="tel"
+                        value={contactForm.whatsapp}
+                        onChange={(e) =>
+                          setContactForm({ ...contactForm, whatsapp: e.target.value })
+                        }
+                        placeholder="+91 99303 44130"
+                        className="w-full px-3.5 py-2 rounded-lg bg-[#F7F7F4] border border-slate-900/12 text-sm"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Calling Hours
+                      </label>
+                      <input
+                        type="text"
+                        value={contactForm.phoneHours}
+                        onChange={(e) =>
+                          setContactForm({ ...contactForm, phoneHours: e.target.value })
+                        }
+                        placeholder="Mon – Fri, 10:00 – 19:00 IST"
+                        className="w-full px-3.5 py-2 rounded-lg bg-[#F7F7F4] border border-slate-900/12 text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-slate-900/10 space-y-4">
+                    <div className="text-xs font-mono uppercase tracking-widest text-[#529d44]">
+                      Office Addresses
+                    </div>
+
+                    {([1, 2, 3] as const).map((n) => {
+                      const labelKey = `address${n}Label` as keyof ContactSettings;
+                      const valueKey = `address${n}` as keyof ContactSettings;
+                      return (
+                        <div key={n} className="space-y-2">
+                          <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                              Address {n} Label
+                            </label>
+                            <input
+                              type="text"
+                              value={contactForm[labelKey]}
+                              onChange={(e) =>
+                                setContactForm({
+                                  ...contactForm,
+                                  [labelKey]: e.target.value,
+                                })
+                              }
+                              placeholder={
+                                n === 1
+                                  ? 'Corporate Headquarters'
+                                  : n === 2
+                                    ? 'Regional Office'
+                                    : 'Operations & Administration'
+                              }
+                              className="w-full px-3.5 py-2 rounded-lg bg-[#F7F7F4] border border-slate-900/12 text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                              Address {n}
+                            </label>
+                            <textarea
+                              rows={2}
+                              value={contactForm[valueKey]}
+                              onChange={(e) =>
+                                setContactForm({
+                                  ...contactForm,
+                                  [valueKey]: e.target.value,
+                                })
+                              }
+                              className="w-full px-3.5 py-2 rounded-lg bg-[#F7F7F4] border border-slate-900/12 text-sm resize-none"
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="px-6 py-2.5 rounded-full bg-[#B8F135] text-[#0B0F17] text-xs font-semibold hover:bg-[#a8e223] cursor-pointer"
+                  >
+                    Save Contact &amp; Footer Details
                   </button>
                 </form>
               </div>

@@ -59,11 +59,48 @@ export interface CmsSeoRow {
   keywords?: string;
 }
 
+export interface CmsSettingRow {
+  key: string;
+  value: string;
+}
+
+export interface ContactSettings {
+  companyName: string;
+  email: string;
+  phone: string;
+  phoneHours: string;
+  whatsapp: string;
+  address1Label: string;
+  address1: string;
+  address2Label: string;
+  address2: string;
+  address3Label: string;
+  address3: string;
+}
+
+export const DEFAULT_CONTACT_SETTINGS: ContactSettings = {
+  companyName: 'Acticos International Pvt Ltd',
+  email: 'sales@acticosinfotech.com',
+  phone: '+91 99303 44130',
+  phoneHours: 'Mon – Fri, 10:00 – 19:00 IST',
+  whatsapp: '+91 99303 44130',
+  address1Label: 'Corporate Headquarters',
+  address1:
+    'Gokuldas Khimji Bunglow, 1st Floor, Opp Lata Hotel, Jethava Nagar, Kandivali West, Mumbai – 400067, Maharashtra, India',
+  address2Label: 'Regional Office',
+  address2:
+    '1708, One World, S.V. Road, Near N.M. High School, Malad West, Mumbai – 400064',
+  address3Label: 'Operations & Administration',
+  address3:
+    '410, Sanjar Enclave, Opp PVR Milap Theatre, Kandivali West, Mumbai – 400067, Maharashtra, India',
+};
+
 export interface CmsSnapshot {
   team: CmsTeamRow[];
   services: CmsServiceRow[];
   images: CmsImageRow[];
   seo: CmsSeoRow[];
+  settings?: CmsSettingRow[];
 }
 
 interface CmsValue {
@@ -73,12 +110,14 @@ interface CmsValue {
   team: TeamMember[];
   images: CmsImageRow[];
   seo: CmsSeoRow[];
+  settings: CmsSettingRow[];
+  contact: ContactSettings;
   heroImage: string;
   imageForSlot: (slot: string) => string;
   refresh: () => Promise<void>;
 }
 
-const EMPTY: CmsSnapshot = { team: [], services: [], images: [], seo: [] };
+const EMPTY: CmsSnapshot = { team: [], services: [], images: [], seo: [], settings: [] };
 
 const CmsContext = createContext<CmsValue | null>(null);
 
@@ -192,6 +231,18 @@ function mergeTeam(rows: CmsTeamRow[], images: CmsImageRow[]): TeamMember[] {
   });
 }
 
+function mergeSettings(rows: CmsSettingRow[] = []): ContactSettings {
+  const map = new Map(rows.map((row) => [row.key, row.value]));
+  const merged = { ...DEFAULT_CONTACT_SETTINGS };
+  (Object.keys(DEFAULT_CONTACT_SETTINGS) as (keyof ContactSettings)[]).forEach((key) => {
+    const value = map.get(key);
+    if (typeof value === 'string' && value.trim()) {
+      merged[key] = value;
+    }
+  });
+  return merged;
+}
+
 function mergeCms(snapshot: CmsSnapshot): CmsValue {
   const services = mergeServices(snapshot.services || []);
   const team = mergeTeam(snapshot.team || [], snapshot.images || []);
@@ -204,6 +255,8 @@ function mergeCms(snapshot: CmsSnapshot): CmsValue {
     team,
     images,
     seo: snapshot.seo || [],
+    settings: snapshot.settings || [],
+    contact: mergeSettings(snapshot.settings || []),
     heroImage:
       images.find((image) => image.slotKey === 'hero-studio')?.imageUrl ||
       HERO_STUDIO_IMAGE,
@@ -293,6 +346,7 @@ export function CmsProvider({ children }: { children: React.ReactNode }) {
           services: res.data.services || [],
           images: res.data.images || [],
           seo: res.data.seo || [],
+          settings: res.data.settings || [],
         });
         setVersion((current) => current + 1);
       }

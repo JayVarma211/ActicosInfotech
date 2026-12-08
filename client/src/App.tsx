@@ -162,18 +162,12 @@ export default function App() {
   };
 
   const routeKey = JSON.stringify(route);
-  const isDarkPage = route.type === 'home' || route.type === 'vertical';
+  const isDarkPage = true;
 
   return (
     <MotionConfig reducedMotion="never">
       <Preloader />
-      <div
-        className={`min-h-screen flex flex-col justify-between ${
-          isDarkPage
-            ? 'bg-[#151818] text-white'
-            : 'bg-[#F7F7F4] text-[#0B0F17]'
-        }`}
-      >
+      <div className="min-h-screen flex flex-col justify-between bg-[#151818] text-white">
         {route.type !== 'admin' && (
           <Navbar
             currentRoute={route}

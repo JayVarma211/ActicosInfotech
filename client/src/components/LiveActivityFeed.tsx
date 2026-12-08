@@ -26,7 +26,7 @@ function formatTime(value: LiveRow['created_at']) {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl bg-white border border-slate-900/10 p-5 sm:p-6">
+    <div className="rounded-2xl bg-[#1B1F1E] border border-white/10 p-5 sm:p-6">
       {children}
     </div>
   );
@@ -45,18 +45,18 @@ function Rows({
     status === 'error'
       ? 'bg-red-500'
       : status === 'live'
-        ? 'bg-[#529d44]'
+        ? 'bg-[#B9EF82]'
         : 'bg-amber-500';
 
   return (
     <Shell>
-      <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-900/8">
+      <div className="flex items-center justify-between gap-4 pb-4 border-b border-white/10">
         <div className="flex items-center gap-2.5">
-          <Activity className="w-4 h-4 text-[#529d44]" />
-          <h3 className="text-sm font-bold text-[#0B0F17]">Live desk activity</h3>
+          <Activity className="w-4 h-4 text-[#B9EF82]" />
+          <h3 className="text-sm font-bold text-white">Live desk activity</h3>
           <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} aria-hidden="true" />
         </div>
-        <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-white/40">
           {status}
         </span>
       </div>
@@ -68,30 +68,30 @@ function Rows({
       )}
 
       {data === undefined && status !== 'error' && (
-        <p className="pt-4 text-xs text-slate-500">Connecting to live updates…</p>
+        <p className="pt-4 text-xs text-white/45">Connecting to live updates…</p>
       )}
 
       {data && data.length === 0 && (
-        <p className="pt-4 text-xs text-slate-500">
+        <p className="pt-4 text-xs text-white/45">
           No activity yet. New enquiries appear here the moment they land.
         </p>
       )}
 
       {data && data.length > 0 && (
-        <ul className="divide-y divide-slate-900/8">
+        <ul className="divide-y divide-white/10">
           {data.map((row) => (
             <li key={row.id} className="flex items-start gap-3 py-3 first:pt-4 last:pb-0">
-              <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#529d44] shrink-0" />
+              <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#B9EF82] shrink-0" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#F3F4F0] text-slate-600">
+                  <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/[0.06] text-white/60">
                     {KIND_LABEL[row.kind] || row.kind}
                   </span>
-                  <span className="text-[11px] text-slate-400 tabular-nums">
+                  <span className="text-[11px] text-white/40 tabular-nums">
                     {formatTime(row.created_at)}
                   </span>
                 </div>
-                <p className="mt-1 text-sm text-slate-700 truncate">{row.message}</p>
+                <p className="mt-1 text-sm text-white/75 truncate">{row.message}</p>
               </div>
             </li>
           ))}
@@ -144,7 +144,7 @@ function Feed({ token }: { token: string }) {
   if (!sealed) {
     return (
       <Shell>
-        <p className="text-xs text-slate-500">Connecting to live updates…</p>
+        <p className="text-xs text-white/45">Connecting to live updates…</p>
       </Shell>
     );
   }
@@ -156,7 +156,7 @@ export default function LiveActivityFeed({ token }: { token: string }) {
   if (!realtimeClient) {
     return (
       <Shell>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-white/45">
           Realtime is not configured. Add VITE_NEON_REALTIME_URL to the client env.
         </p>
       </Shell>
