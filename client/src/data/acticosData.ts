@@ -1,15 +1,44 @@
+import aartiDesvariyaPhoto from '../assets/Team Images/Aarti Desvariya.jpeg';
+import ankitaChauhanPhoto from '../assets/Team Images/ankita chauhan.jpeg';
+import dhanashreeGodkePhoto from '../assets/Team Images/Dhanashree Godke.jpeg';
+import ganeshSalkarPhoto from '../assets/Team Images/Ganesh Salkar.jpeg';
+import hemaTiwariPhoto from '../assets/Team Images/hema tiwari.jpeg';
+import josephShettyPhoto from '../assets/Team Images/Joseph shetty.jpeg';
+import mahimaRedkarPhoto from '../assets/Team Images/mahima redkar.jpeg';
+import poojaPalPhoto from '../assets/Team Images/pooja pal.jpeg';
+import priyaTiwariPhoto from '../assets/Team Images/priya tiwari.jpeg';
+import priyankShahPhoto from '../assets/Team Images/Priyank shah.jpeg';
+import shonFernandesPhoto from '../assets/Team Images/Shon Fernandes.jpeg';
+import vinayPawarPhoto from '../assets/Team Images/Vinay Pawar.jpeg';
+
+export type ServiceId =
+  | 'digital-marketing'
+  | 'social-media-creative'
+  | 'crm-erp-automation'
+  | 'software-development'
+  | 'ai-cloud'
+  | 'media-production';
+
 export type PageRoute =
   | { type: 'home' }
-  | { type: 'vertical'; id: 'development' | 'creative' | 'marketing' | 'events' }
+  | { type: 'vertical'; id: string }
   | { type: 'company'; id: 'about' | 'certificates' | 'contact' | 'team' | 'careers' }
   | { type: 'newsroom' }
   | { type: 'demo'; topic?: string }
   | { type: 'admin' };
 
+export interface ServiceGroup {
+  id: string;
+  label: string;
+  tagline: string;
+  items: string[];
+}
+
 export interface VerticalItem {
-  id: 'development' | 'creative' | 'marketing' | 'events';
+  id: string;
   index: string;
   title: string;
+  shortTitle: string;
   tagline: string;
   description: string;
   image: string;
@@ -19,12 +48,7 @@ export interface VerticalItem {
   metricLabel: string;
   deliverables: string[];
   heroSummary: string;
-  modules: {
-    index: string;
-    title: string;
-    description: string;
-    spec: string;
-  }[];
+  groups: ServiceGroup[];
   stack: string[];
   caseStudy: {
     client: string;
@@ -118,455 +142,554 @@ export const HERO_STUDIO_IMAGE = '/src/assets/images/acticos_hero_studio_1796113
 
 export const VERTICALS: VerticalItem[] = [
   {
-    id: 'development',
+    id: 'digital-marketing',
     index: '01',
-    title: 'Development & Tech',
-    tagline: 'Turning ideas into powerful digital solutions.',
+    title: 'Digital Marketing & Growth',
+    shortTitle: 'Digital Marketing',
+    tagline: 'Turn online reach into measurable leads and sales.',
     description:
-      'We engineer custom web applications, mobile platforms, e-commerce storefronts, and intelligent API integrations built to handle real operational scale.',
+      'Search visibility, paid campaigns, and lifecycle marketing run as one growth engine measured against qualified pipeline.',
     heroSummary:
-      'From resilient full-stack web platforms and headless commerce storefronts to real-time WhatsApp, ERP, and AI workflow pipelines, our engineering team builds software that performs reliably under production load.',
-    image: '/src/assets/images/vertical_dev_tech_1796113749559.jpg',
-    imageAlt: 'Precision server blade and fiber optic engineering hardware',
-    ctaLabel: 'Explore Development',
-    metricValue: '38ms',
-    metricLabel: 'Median API gateway response across production builds',
+      'We connect SEO, paid media, conversion optimisation, and lifecycle messaging into a single reporting loop, so every channel is judged on pipeline and revenue instead of vanity reach.',
+    image: '/src/assets/images/vertical_marketing_media_1796113751078.jpg',
+    imageAlt: 'Performance marketing studio with campaign dashboards and production lighting',
+    ctaLabel: 'Discuss Digital Marketing',
+    metricValue: '3.4x',
+    metricLabel: 'Average organic engagement growth within 90 days',
     deliverables: [
-      'Website Development',
-      'Web Application Development',
-      'Mobile Application Development',
-      'Custom Software Development',
-      'SaaS Product Development',
-      'E-commerce Development',
-      'Maintenance & Technical Support',
+      'Search Engine Optimisation',
+      'Search Engine Marketing',
+      'Google & Meta Ads',
+      'Lead Generation Campaigns',
+      'Marketing Analytics',
     ],
-    modules: [
+    groups: [
       {
-        index: '01',
-        title: 'Website Development',
-        description:
-          'Responsive business websites with clear structure, fast loading and room to grow.',
-        spec: 'Sub-1.2s Load & SEO Ready',
+        id: 'search-visibility',
+        label: 'Search & Visibility',
+        tagline: 'Be found by the buyers already searching.',
+        items: [
+          'Search Engine Optimisation (SEO)',
+          'Search Engine Marketing (SEM)',
+          'Google Ads Management',
+          'YouTube & LinkedIn Advertising',
+          'Online Reputation Management',
+        ],
       },
       {
-        index: '02',
-        title: 'Web Application Development',
-        description:
-          'Custom portals, dashboards and internal tools built around the way your team works.',
-        spec: 'Role-Based & Real-Time',
+        id: 'campaigns-conversion',
+        label: 'Campaigns & Conversion',
+        tagline: 'Paid media tuned to cost per qualified lead.',
+        items: [
+          'Meta Ads (Facebook & Instagram)',
+          'Performance Marketing',
+          'Lead Generation Campaigns',
+          'Conversion Rate Optimisation',
+          'Landing Page Optimisation',
+        ],
       },
       {
-        index: '03',
-        title: 'Mobile Application Development',
-        description:
-          'Native-quality iOS and Android experiences, from first release to ongoing updates.',
-        spec: 'iOS & Android Production',
-      },
-      {
-        index: '04',
-        title: 'Custom Software Development',
-        description:
-          'Purpose-built software for workflows that off-the-shelf tools cannot handle.',
-        spec: 'Tailored ERP & API Backbones',
-      },
-      {
-        index: '05',
-        title: 'SaaS Product Development',
-        description:
-          'From MVP architecture to multi-tenant platforms, with billing, roles and scale in mind.',
-        spec: 'Multi-Tenant & Billing Ready',
-      },
-      {
-        index: '06',
-        title: 'E-commerce Development',
-        description:
-          'Storefronts, catalogues, checkout and payment flows designed to convert.',
-        spec: 'WhatsApp & Courier Synced',
-      },
-      {
-        index: '07',
-        title: 'Maintenance & Technical Support',
-        description:
-          'Monitoring, updates, fixes and support after launch.',
-        spec: '99.95% Uptime & SLA',
+        id: 'customer-engagement',
+        label: 'Customer Engagement',
+        tagline: 'Lifecycle messaging that keeps revenue warm.',
+        items: [
+          'Influencer & Affiliate Marketing',
+          'Email Marketing',
+          'WhatsApp & SMS Marketing',
+          'Marketing Strategy & Consulting',
+          'Marketing Analytics & Reporting',
+        ],
       },
     ],
-    stack: ['TypeScript', 'React & Next.js', 'React Native', 'Node.js', 'PostgreSQL', 'Cloud & CI/CD'],
+    stack: [
+      'GA4 & Server-Side Tracking',
+      'Meta & Google Ads',
+      'Ahrefs & Search Console',
+      'WhatsApp & Email Lifecycle',
+      'Looker Studio Reporting',
+    ],
     caseStudy: {
-      client: 'Meridian Retail India',
+      client: 'Kinetix B2B Logistics',
       challenge:
-        'Disconnected storefront checkout and manual WhatsApp order updates caused high support volume and delayed delivery confirmations.',
+        'Over-reliance on cold outbound with slow lead follow-up and weak brand recall among enterprise supply-chain buyers.',
       solution:
-        'Built a custom headless storefront integrated with Unified Inbox and automated 90-second WhatsApp-to-SMS courier alerts.',
-      resultMetric: '+34%',
-      resultLabel: 'Increase in repeat checkout conversion within 90 days',
+        'Launched an integrated LinkedIn and search funnel wired into automated WhatsApp qualification and calendar booking.',
+      resultMetric: '+142%',
+      resultLabel: 'Growth in qualified enterprise pipeline across six months',
     },
   },
   {
-    id: 'creative',
+    id: 'social-media-creative',
     index: '02',
-    title: 'Design & Creative',
-    tagline: 'Creative thinking. Meaningful experiences.',
+    title: 'Social Media Management & Creative Studio',
+    shortTitle: 'Social & Creative',
+    tagline: 'Build brand identity through engaging content and design.',
     description:
-      'We craft brand identities, product interfaces, motion graphics, and short-form visual narratives that hold attention and stay memorable across every touchpoint.',
+      'Editorial social management, content production, and brand design that make the business unmistakable in the feed.',
     heroSummary:
-      'Every visual system we build balances unmistakable brand character with functional clarity—spanning product UI/UX, typography systems, packaging, motion direction, and high-retention short-form video.',
-    image: '/src/assets/images/vertical_design_creative_1796113750716.jpg',
-    imageAlt: 'Editorial design studio typography specimens and precision compass on travertine',
-    ctaLabel: 'Explore Creative',
-    metricValue: '2.8x',
-    metricLabel: 'Average checkout completion lift post-UX overhaul',
+      'A full in-house studio for social channels, short-form video, photography, and brand systems — planned on a calendar, produced to a standard, and measured on engagement quality rather than posting volume.',
+    image: '/images/digital-marketing.jpg',
+    imageAlt: 'Social media analytics dashboard with connected platform icons and content planning',
+    ctaLabel: 'Discuss Social & Creative',
+    metricValue: '68%',
+    metricLabel: 'Average campaign read rate across email and WhatsApp',
     deliverables: [
-      'Brand Identity & Logo Design',
-      'UI/UX Design',
-      'Website & App Design',
+      'Social Media Management',
+      'Content Creation',
       'Graphic Design',
-      'Social Media Creatives',
+      'Branding & PR',
       'Motion Graphics',
-      'Video Editing',
-      'Product & Promotional Videos',
-      'Presentation Design',
-      'Marketing Collateral',
-      'Creative Campaign Development',
     ],
-    modules: [
+    groups: [
       {
-        index: '01',
-        title: 'Brand Identity & Logo Design',
-        description:
-          'Logo, colour, typography and usage rules that make the brand consistent.',
-        spec: 'Full Vector & Brand Book',
+        id: 'social-management',
+        label: 'Social Media Management',
+        tagline: 'Channel strategy, calendars, and daily community care.',
+        items: [
+          'Instagram Management',
+          'Facebook Management',
+          'LinkedIn Management',
+          'YouTube Channel Management',
+          'X (Twitter) Management',
+          'Pinterest Management',
+          'Social Media Calendar',
+          'Community Management',
+          'Account Growth & Engagement',
+        ],
       },
       {
-        index: '02',
-        title: 'UI/UX Design',
-        description:
-          'Research, flows, wireframes and interfaces designed around real user tasks.',
-        spec: 'WCAG AA Contrast Verified',
+        id: 'content-creation',
+        label: 'Content Creation',
+        tagline: 'Reels, films, photography, and motion built for the feed.',
+        items: [
+          'Reels & Shorts Creation',
+          'Corporate Videos',
+          'Promotional Videos',
+          'Product Photography',
+          'Event Photography',
+          'Video Editing',
+          'Motion Graphics',
+          'Animation',
+          'Podcast Production',
+          'Script & Caption Writing',
+        ],
       },
       {
-        index: '03',
-        title: 'Website & App Design',
-        description:
-          'High-fidelity layouts and design systems ready for development.',
-        spec: 'Tokenized Figma Systems',
+        id: 'graphic-design',
+        label: 'Graphic Design',
+        tagline: 'One visual system across print, pack, and screen.',
+        items: [
+          'Logo Design',
+          'Brand Identity',
+          'Social Media Creatives',
+          'Brochure & Catalogue Design',
+          'Corporate Presentations',
+          'Visiting Cards',
+          'Packaging Design',
+          'Advertisement Creatives',
+        ],
       },
       {
-        index: '04',
-        title: 'Graphic Design',
-        description:
-          'Campaign, print and digital assets that stay on brand.',
-        spec: 'Print & Digital Ready',
-      },
-      {
-        index: '05',
-        title: 'Social Media Creatives',
-        description:
-          'Post and story creative built for each platform and audience.',
-        spec: 'Platform-Native Formats',
-      },
-      {
-        index: '06',
-        title: 'Motion Graphics',
-        description:
-          'Animated explainers, titles and brand motion for digital channels.',
-        spec: '60fps Motion Systems',
-      },
-      {
-        index: '07',
-        title: 'Video Editing',
-        description:
-          'Clean, paced edits for brand, product and social content.',
-        spec: '4.2x Avg Watch-Through',
-      },
-      {
-        index: '08',
-        title: 'Product & Promotional Videos',
-        description:
-          'Script-to-screen videos that explain the offer and drive action.',
-        spec: 'Commercial Production',
-      },
-      {
-        index: '09',
-        title: 'Presentation Design',
-        description:
-          'Clear, visual decks for sales, investors and internal teams.',
-        spec: 'Executive Pitch Systems',
-      },
-      {
-        index: '10',
-        title: 'Marketing Collateral',
-        description:
-          'Brochures, one-pagers, case studies and sales material.',
-        spec: 'Sales Enablement Kit',
-      },
-      {
-        index: '11',
-        title: 'Creative Campaign Development',
-        description:
-          'Campaign concepts and messaging carried across channels and formats.',
-        spec: 'Omnichannel Rollout',
+        id: 'branding-pr',
+        label: 'Branding & PR',
+        tagline: 'Positioning and press that build recognition.',
+        items: [
+          'Corporate Branding',
+          'Brand Positioning',
+          'Personal Branding',
+          'Influencer Collaboration',
+          'Digital PR',
+          'Press Releases',
+          'Media Outreach',
+        ],
       },
     ],
-    stack: ['Figma Design Systems', 'Motion Direction', 'Editorial Typography', 'Commercial Video', 'Brand Guidelines'],
+    stack: [
+      'Editorial Calendars',
+      'Reels & Short-Form Video',
+      'Adobe Creative Suite',
+      'Brand Guidelines',
+      'Community Management',
+    ],
     caseStudy: {
       client: 'Vastra Collective',
       challenge:
-        'High mobile cart abandonment due to cluttered product pages and inconsistent campaign visuals across social channels.',
+        'High mobile cart abandonment from cluttered product pages and inconsistent campaign visuals across social channels.',
       solution:
-        'Redesigned the end-to-end mobile UX system and launched a unified seasonal motion reel language.',
+        'Redesigned the mobile UX system and launched a unified seasonal motion and content language across channels.',
       resultMetric: '2.8x',
       resultLabel: 'Lift in mobile checkout completion rate post-redesign',
     },
   },
   {
-    id: 'marketing',
+    id: 'crm-erp-automation',
     index: '03',
-    title: 'Marketing & Media',
-    tagline: 'Making brands visible. Building meaningful connections.',
+    title: 'CRM, ERP & Business Automation',
+    shortTitle: 'CRM & Automation',
+    tagline: 'Streamline sales and operations with custom management software.',
     description:
-      'We connect audience research, social media production, performance campaigns, and lifecycle WhatsApp & Email automation into one continuous revenue loop.',
+      'Custom CRM, ERP, and workflow automation that replaces spreadsheets with one accountable system of record.',
     heroSummary:
-      'Instead of vanity impressions, our Marketing & Media vertical connects creative storytelling directly to CRM attribution—combining organic content rhythm, paid media precision, and automated lifecycle nurturing.',
-    image: '/src/assets/images/vertical_marketing_media_1796113751078.jpg',
-    imageAlt: 'Commercial cinema production rig under dramatic studio lighting',
-    ctaLabel: 'Explore Marketing',
-    metricValue: '+142%',
-    metricLabel: 'Qualified inbound pipeline growth over 6 months',
+      'We map how sales, operations, and finance actually work, then build the CRM and ERP layer around it — with WhatsApp, payments, approvals, and MIS reporting wired in from day one.',
+    image: '/images/crm.jpg',
+    imageAlt: 'CRM and ERP dashboard with sales, operations, payments, and MIS reporting modules',
+    ctaLabel: 'Discuss CRM & Automation',
+    metricValue: '41%',
+    metricLabel: 'Faster order-to-delivery cycle after CRM rollout',
     deliverables: [
-      'Social Media Management',
-      'Instagram & Facebook Marketing',
-      'YouTube Marketing',
-      'Brand Identity & Graphic Design',
-      'Video Editing & Reels',
-      'Meta & Google Ads',
-      'Lead Generation',
-      'SEO & Local SEO',
-      'Website & E-commerce Development',
-      'Influencer Marketing',
-      'Email & WhatsApp Marketing',
-      'Marketing Consulting',
+      'Sales & Lead CRM',
+      'ERP Modules',
+      'HRMS & Payroll',
+      'Workflow Automation',
+      'MIS Dashboards',
     ],
-    modules: [
+    groups: [
       {
-        index: '01',
-        title: 'Social Media Management',
-        description:
-          'Plan, publish and manage social channels with a consistent content calendar.',
-        spec: '3.4x Organic Reach Lift',
+        id: 'crm-development',
+        label: 'CRM Development',
+        tagline: 'Purpose-built CRMs for the way each industry sells.',
+        items: [
+          'Sales CRM',
+          'Lead Management CRM',
+          'Donor Management CRM',
+          'Customer Relationship Management',
+          'Telecalling CRM',
+          'Real Estate CRM',
+          'Education CRM',
+          'NGO Management CRM',
+          'Sports Management CRM',
+          'Service Management CRM',
+        ],
       },
       {
-        index: '02',
-        title: 'Instagram & Facebook Marketing',
-        description:
-          'Platform-specific content, community management and paid boosts.',
-        spec: 'Community & Paid Boosts',
+        id: 'crm-features',
+        label: 'CRM Features & Modules',
+        tagline: 'The operational plumbing that makes a CRM stick.',
+        items: [
+          'Lead Capture & Distribution',
+          'Lead Tracking',
+          'Follow-up Management',
+          'Auto-Reply Integration',
+          'WhatsApp Integration',
+          'Email & SMS Integration',
+          'Payment Gateway Integration',
+          'Call Recording & Monitoring',
+          'Sales Pipeline Management',
+          'Customer Database Management',
+          'MIS & Reporting Dashboard',
+          'Role-Based Access Control',
+        ],
       },
       {
-        index: '03',
-        title: 'YouTube Marketing',
-        description:
-          'Channel strategy, video content and optimisation for discovery.',
-        spec: 'Search & Watch Retention',
+        id: 'erp-solutions',
+        label: 'ERP Solutions',
+        tagline: 'Finance, people, stock, and projects in one ledger.',
+        items: [
+          'HRMS & Employee Management',
+          'Payroll Management',
+          'Attendance Management',
+          'Inventory Management',
+          'Accounts & Finance Management',
+          'Purchase & Vendor Management',
+          'Project Management',
+          'Operations Management',
+          'Asset Management',
+        ],
       },
       {
-        index: '04',
-        title: 'Brand Identity & Graphic Design',
-        description:
-          'Keep campaign design aligned with the brand system.',
-        spec: 'On-Brand Visual Kits',
-      },
-      {
-        index: '05',
-        title: 'Video Editing & Reels',
-        description:
-          'Short-form edits and reels built for social performance.',
-        spec: '4.2x Avg Watch-Through',
-      },
-      {
-        index: '06',
-        title: 'Meta & Google Ads',
-        description:
-          'Campaign setup, targeting and optimisation across Meta and Google.',
-        spec: 'Full-Funnel ROAS Tracked',
-      },
-      {
-        index: '07',
-        title: 'Lead Generation',
-        description:
-          'Landing pages, forms and funnels that turn attention into enquiries.',
-        spec: 'CRM & Calendar Synced',
-      },
-      {
-        index: '08',
-        title: 'SEO & Local SEO',
-        description:
-          'Technical fixes, content and local listings to improve organic visibility.',
-        spec: 'Search Intent Mapped',
-      },
-      {
-        index: '09',
-        title: 'Website & E-commerce Development',
-        description:
-          'Landing pages and stores built for campaigns and conversion.',
-        spec: 'Conversion Engineered',
-      },
-      {
-        index: '10',
-        title: 'Influencer Marketing',
-        description:
-          'Creator selection, briefs and coordination for influencer collaborations.',
-        spec: 'End-to-End Creator Ops',
-      },
-      {
-        index: '11',
-        title: 'Email & WhatsApp Marketing',
-        description:
-          'Lifecycle campaigns and broadcast messaging with clear opt-in discipline.',
-        spec: '68% Avg Read Rate',
-      },
-      {
-        index: '12',
-        title: 'Marketing Consulting',
-        description:
-          'Audits, strategy and channel planning for in-house teams.',
-        spec: 'Executive Advisory',
+        id: 'business-automation',
+        label: 'Business Automation',
+        tagline: 'Remove manual handoffs without losing control.',
+        items: [
+          'Workflow Automation',
+          'Automated Notifications',
+          'WhatsApp Automation',
+          'Email Automation',
+          'Lead Assignment Automation',
+          'Reporting Automation',
+          'API & Third-Party Integrations',
+        ],
       },
     ],
-    stack: ['Meta & Google Ads', 'WhatsApp & Email Lifecycle', 'YouTube & Reels', 'Technical & Local SEO', 'GA4 & Server Tracking'],
+    stack: [
+      'Custom CRM Architecture',
+      'ERP Modules',
+      'WhatsApp Business API',
+      'Payment Gateways',
+      'MIS Dashboards',
+    ],
     caseStudy: {
-      client: 'Kinetix B2B Logistics',
+      client: 'Northline Distribution',
       challenge:
-        'Over-reliance on cold outbound sales with slow lead follow-up and low brand recall among enterprise supply-chain buyers.',
+        'Orders, stock, and collections tracked across spreadsheets, causing delayed dispatch and unreliable monthly reporting.',
       solution:
-        'Launched an integrated LinkedIn media funnel wired directly into automated WhatsApp qualification and calendar booking.',
-      resultMetric: '+142%',
-      resultLabel: 'Growth in qualified enterprise pipeline across 6 months',
+        'Built a connected CRM and ERP with automated lead assignment, inventory sync, and a single MIS dashboard for leadership.',
+      resultMetric: '41%',
+      resultLabel: 'Faster order-to-delivery cycle within the first quarter',
     },
   },
   {
-    id: 'events',
+    id: 'software-development',
     index: '04',
-    title: 'Event Management',
-    tagline: 'Creating experiences. Bringing people together.',
+    title: 'Software, Website & Application Development',
+    shortTitle: 'Software & Apps',
+    tagline: 'Build and maintain scalable websites, apps, and custom platforms.',
     description:
-      'From executive summits and product launches to multi-city activations, we coordinate stage production, attendee tech, and live media coverage end to end.',
+      'Websites, mobile apps, e-commerce, and enterprise software engineered for production load and long-term maintenance.',
     heroSummary:
-      'We treat live events as high-impact brand and conversion moments—blending architectural stage production with seamless QR registration, WhatsApp attendee concierges, and real-time media capture.',
-    image: '/src/assets/images/vertical_event_stage_1796113751744.jpg',
-    imageAlt: 'Architectural conference auditorium stage illuminated for a keynote event',
-    ctaLabel: 'Explore Events',
-    metricValue: '12,400+',
-    metricLabel: 'Attendees managed across corporate launches and summits',
+      'From corporate sites and storefronts to multi-tenant SaaS platforms, we own the architecture, ship the build, and stay accountable for performance, security, and uptime after launch.',
+    image: '/images/software-development.jpg',
+    imageAlt: 'Web and mobile app development workspace with code, design, and cloud deployment',
+    ctaLabel: 'Discuss Software Development',
+    metricValue: 'Sub-1.2s',
+    metricLabel: 'Storefront First Contentful Paint across production builds',
     deliverables: [
-      'Event Strategy & Concept',
-      'Corporate Events',
-      'Product Launches',
-      'Conferences & Seminars',
-      'Exhibitions & Trade Shows',
-      'Brand Activations',
-      'Virtual & Hybrid Events',
-      'Event Production',
-      'Stage, AV & Lighting',
-      'Venue & Vendor Management',
-      'On-ground Execution',
-      'Post-event Reporting',
+      'Website Development',
+      'Mobile Applications',
+      'Custom Software',
+      'E-commerce Platforms',
+      'Maintenance & Support',
     ],
-    modules: [
+    groups: [
       {
-        index: '01',
-        title: 'Event Strategy & Concept',
-        description:
-          'Define the objective, audience, format and creative idea.',
-        spec: 'Format & Creative Brief',
+        id: 'website-development',
+        label: 'Website Development',
+        tagline: 'Fast, structured websites built to be maintained.',
+        items: [
+          'Corporate Website',
+          'E-commerce Website',
+          'Business Website',
+          'NGO Website',
+          'Educational Website',
+          'Sports Website',
+          'Portfolio Website',
+          'Landing Page Development',
+          'Website Redesign',
+          'Website Maintenance',
+        ],
       },
       {
-        index: '02',
-        title: 'Corporate Events',
-        description:
-          'Company milestones, town halls, conferences and employee experiences.',
-        spec: 'Executive & Team Events',
+        id: 'mobile-development',
+        label: 'Mobile Application Development',
+        tagline: 'Native-quality iOS and Android products.',
+        items: [
+          'Android Applications',
+          'iOS Applications',
+          'Hybrid Applications',
+          'Customer Applications',
+          'Employee Applications',
+          'Beneficiary Applications',
+          'E-commerce Applications',
+          'On-Demand Service Applications',
+          'Sports Applications',
+        ],
       },
       {
-        index: '03',
-        title: 'Product Launches',
-        description:
-          'Launch events that introduce the product clearly and create momentum.',
-        spec: 'Press & Media Momentum',
+        id: 'custom-software',
+        label: 'Custom Software Development',
+        tagline: 'Software for workflows off-the-shelf tools cannot hold.',
+        items: [
+          'Business Management Software',
+          'Desktop Applications',
+          'Enterprise Software',
+          'Custom Web Applications',
+          'SaaS Product Development',
+          'Cloud-Based Applications',
+          'Database Management Systems',
+          'API Development',
+        ],
       },
       {
-        index: '04',
-        title: 'Conferences & Seminars',
-        description:
-          'Agenda, speakers, delegate experience and production.',
-        spec: 'Multi-Track Ready',
+        id: 'ecommerce-development',
+        label: 'E-commerce Development',
+        tagline: 'Catalogues, checkout, and logistics in one flow.',
+        items: [
+          'Online Shopping Platforms',
+          'B2B Portals',
+          'B2C Platforms',
+          'Payment Gateway Integration',
+          'Inventory Integration',
+          'Order Management Systems',
+          'Vendor Management Systems',
+        ],
       },
       {
-        index: '05',
-        title: 'Exhibitions & Trade Shows',
-        description:
-          'Booth design, collateral and on-ground coordination.',
-        spec: 'Custom Pavilions',
-      },
-      {
-        index: '06',
-        title: 'Brand Activations',
-        description:
-          'Experiential activations that put the brand in front of people.',
-        spec: 'High-Footfall Engagement',
-      },
-      {
-        index: '07',
-        title: 'Virtual & Hybrid Events',
-        description:
-          'Streaming, registration and audience engagement across locations.',
-        spec: 'Multi-Cam Live Stream',
-      },
-      {
-        index: '08',
-        title: 'Event Production',
-        description:
-          'End-to-end production planning, schedules and show flow.',
-        spec: 'Turnkey Run-of-Show',
-      },
-      {
-        index: '09',
-        title: 'Stage, AV & Lighting',
-        description:
-          'Stage, sound, lighting and visual production.',
-        spec: 'Broadcast-Grade AV',
-      },
-      {
-        index: '10',
-        title: 'Venue & Vendor Management',
-        description:
-          'Venue sourcing, contracts and vendor coordination.',
-        spec: 'Unified Vendor Desk',
-      },
-      {
-        index: '11',
-        title: 'On-ground Execution',
-        description:
-          'Setup, staffing and real-time event operations.',
-        spec: '< 4s QR Check-In',
-      },
-      {
-        index: '12',
-        title: 'Post-event Reporting',
-        description:
-          'Attendance, reach, feedback and outcome reporting.',
-        spec: 'Attribution & Analytics',
+        id: 'maintenance-support',
+        label: 'Maintenance & Support',
+        tagline: 'Monitoring, fixes, and SLA-backed uptime.',
+        items: [
+          'Software Maintenance',
+          'Website Maintenance',
+          'Bug Fixing',
+          'Server Management',
+          'Database Management',
+          'Technical Support',
+        ],
       },
     ],
-    stack: ['Stage, AV & LED', 'QR Check-In Tech', 'WhatsApp Event Bot', 'Multi-Cam Live Stream', 'Venue & Vendor Ops'],
+    stack: [
+      'TypeScript',
+      'React & Next.js',
+      'React Native',
+      'Node.js',
+      'PostgreSQL & Cloud',
+    ],
     caseStudy: {
-      client: 'FinEdge Annual Conclave',
+      client: 'Meridian Retail India',
       challenge:
-        'Managing 2,500+ delegates across 3 concurrent keynote tracks without registration bottlenecks or post-event drop-off.',
+        'Disconnected storefront checkout and manual WhatsApp order updates caused high support volume and delayed confirmations.',
       solution:
-        'Delivered full stage production paired with a WhatsApp QR pass concierge and automated post-session feedback collection.',
-      resultMetric: '98.4%',
-      resultLabel: 'On-time check-in completion before opening keynote',
+        'Built a custom headless storefront integrated with unified messaging and automated courier notifications.',
+      resultMetric: '+34%',
+      resultLabel: 'Increase in repeat checkout conversion within 90 days',
+    },
+  },
+  {
+    id: 'ai-cloud',
+    index: '05',
+    title: 'AI, Cloud & Emerging Technologies',
+    shortTitle: 'AI & Cloud',
+    tagline: 'Future-proof operations with AI tools and secure cloud infrastructure.',
+    description:
+      'Applied AI, cloud engineering, and security hardening that make automation dependable rather than experimental.',
+    heroSummary:
+      'We deploy AI where it measurably removes work — support, voice, document intelligence — and run it on cloud infrastructure that is monitored, backed up, and secured.',
+    image: '/images/ai.jpg',
+    imageAlt: 'AI and cloud computing infrastructure with machine learning and security modules',
+    ctaLabel: 'Discuss AI & Cloud',
+    metricValue: '99.95%',
+    metricLabel: 'Managed cloud uptime across production deployments',
+    deliverables: [
+      'AI Chatbots & Voice Agents',
+      'AI Business Automation',
+      'AWS Cloud Solutions',
+      'Cloud Migration',
+      'Cybersecurity',
+    ],
+    groups: [
+      {
+        id: 'artificial-intelligence',
+        label: 'Artificial Intelligence',
+        tagline: 'AI that removes real work from real teams.',
+        items: [
+          'AI Chatbot Development',
+          'Customer Support Chatbots',
+          'AI Voice Agents',
+          'AI-Powered CRM',
+          'AI Content Generation Solutions',
+          'AI Business Automation',
+          'AI Data Analysis',
+        ],
+      },
+      {
+        id: 'cloud-infrastructure',
+        label: 'Cloud & Infrastructure',
+        tagline: 'Managed hosting built for uptime and recovery.',
+        items: [
+          'AWS Cloud Solutions',
+          'Cloud Hosting',
+          'Server Setup & Management',
+          'Cloud Migration',
+          'Database Hosting',
+          'Backup & Recovery',
+        ],
+      },
+      {
+        id: 'cybersecurity',
+        label: 'Cybersecurity',
+        tagline: 'Protect the product, the data, and the access layer.',
+        items: [
+          'Website Security',
+          'Application Security',
+          'Data Protection',
+          'Security Audits',
+          'Access Control',
+          'Server Security',
+        ],
+      },
+    ],
+    stack: [
+      'AWS & Cloud Hosting',
+      'LLM Integration',
+      'AI Voice & Chat',
+      'Security Audits',
+      'Backup & Recovery',
+    ],
+    caseStudy: {
+      client: 'FinEdge Financial Services',
+      challenge:
+        'Rising support volume and an ageing hosting setup created reliability risk during peak transaction hours.',
+      solution:
+        'Deployed a grounded support assistant on a hardened, monitored cloud environment with tested backup and recovery.',
+      resultMetric: '99.95%',
+      resultLabel: 'Measured uptime across managed production workloads',
+    },
+  },
+  {
+    id: 'media-production',
+    index: '06',
+    title: 'Media Production & Digital Broadcasting',
+    shortTitle: 'Media Production',
+    tagline: 'Tell brand stories through video production and live digital media.',
+    description:
+      'Film, video, and live broadcast production for corporate communication, sport, and digital-first audiences.',
+    heroSummary:
+      'From script and shoot to multi-camera live streaming and post-production, we produce broadcast-grade media that keeps a brand visible, credible, and consistent.',
+    image: '/images/broadcasting.jpg',
+    imageAlt: 'Live digital broadcasting studio with production camera, stage lighting, and editing suite',
+    ctaLabel: 'Discuss Media Production',
+    metricValue: '4.2x',
+    metricLabel: 'Average watch-through completion on produced video',
+    deliverables: [
+      'Corporate Films',
+      'Advertisement Production',
+      'Event Live Streaming',
+      'Multi-Camera Production',
+      'Post-Production & Editing',
+    ],
+    groups: [
+      {
+        id: 'film-video',
+        label: 'Film & Video Production',
+        tagline: 'Script to screen, produced to broadcast standard.',
+        items: [
+          'Corporate Video Production',
+          'Advertisement Film Production',
+          'Documentary Production',
+          'Video Podcast Production',
+          'YouTube Production',
+          'Digital News & Media Production',
+        ],
+      },
+      {
+        id: 'live-broadcast',
+        label: 'Live Broadcasting & Post-Production',
+        tagline: 'Live coverage and finished edits, delivered fast.',
+        items: [
+          'Event Live Streaming',
+          'Sports Live Streaming',
+          'Multi-Camera Production',
+          'Event Photography & Videography',
+          'Post-Production & Editing',
+          'Sports Highlights & Match Coverage',
+        ],
+      },
+    ],
+    stack: [
+      'Multi-Camera Production',
+      'Live Streaming',
+      'Post-Production',
+      'Motion Graphics',
+      'Event Coverage',
+    ],
+    caseStudy: {
+      client: 'Skyline Sports Network',
+      challenge:
+        'Weekly multi-venue fixtures needed live coverage and same-day highlights without a large in-house production team.',
+      solution:
+        'Built a repeatable multi-camera production kit with live switching, on-site edit, and same-day highlight delivery.',
+      resultMetric: '4.2x',
+      resultLabel: 'Average watch-through completion on published highlights',
     },
   },
 ];
@@ -574,7 +697,7 @@ export const VERTICALS: VerticalItem[] = [
 export const CROSS_VERTICAL_CAPABILITIES: CapabilityItem[] = [
   {
     id: 'social-media',
-    vertical: 'Marketing & Media',
+    vertical: 'Marketing & Growth',
     title: 'Social Media Marketing',
     description:
       'Plan, produce, and manage social channels with a disciplined editorial calendar built around audience retention.',
@@ -582,7 +705,7 @@ export const CROSS_VERTICAL_CAPABILITIES: CapabilityItem[] = [
   },
   {
     id: 'email-whatsapp',
-    vertical: 'Marketing & Media',
+    vertical: 'Marketing & Growth',
     title: 'Email & WhatsApp Marketing',
     description:
       'Orchestrate lifecycle email and WhatsApp Business journeys that keep customers informed and moving toward conversion.',
@@ -590,7 +713,7 @@ export const CROSS_VERTICAL_CAPABILITIES: CapabilityItem[] = [
   },
   {
     id: 'video-reels',
-    vertical: 'Design & Creative',
+    vertical: 'Social & Creative',
     title: 'Video Editing & Reels',
     description:
       'Short-form video, product reels, and crisp motion edits engineered to make campaigns unmistakable in crowded feeds.',
@@ -598,7 +721,7 @@ export const CROSS_VERTICAL_CAPABILITIES: CapabilityItem[] = [
   },
   {
     id: 'ecommerce',
-    vertical: 'Development & Tech',
+    vertical: 'Software & Applications',
     title: 'E-commerce Development',
     description:
       'High-speed storefronts, structured product catalogues, and frictionless checkout flows integrated directly with logistics.',
@@ -781,6 +904,7 @@ export const WHY_PILLARS: PillarItem[] = [
     title: 'Solutions built around your operations',
     description:
       'Every product, storefront, and automation flow is tailored to your commercial model rather than forced into rigid templates.',
+    featured: true,
   },
   {
     index: '03',
@@ -799,150 +923,117 @@ export const WHY_PILLARS: PillarItem[] = [
     title: 'Built for long-term compounding',
     description:
       'We architect clean codebases, modular design systems, and durable customer communication channels that scale as you grow.',
-    featured: true,
   },
 ];
 
 export const TEAM_MEMBERS: TeamMember[] = [
   {
-    name: 'Ganesh',
-    role: 'Managing Partner',
+    name: 'Priyank Shah',
+    role: 'Co-Founder',
     department: 'Management',
-    bio: 'Business direction, strategic partnerships, and accountability across client engagements.',
-    initials: 'GN',
-    photo: '/src/assets/images/team_ganesh_lead_1796114860172.jpg',
-    focus: 'Strategy · Client Governance',
+    bio: 'Sets the firm’s direction, partnerships, and long-term vision across every practice.',
+    initials: 'PS',
+    photo: priyankShahPhoto,
+    focus: 'Vision · Partnerships',
   },
   {
-    name: 'Shital',
-    role: 'Operations Partner',
-    department: 'Management',
-    bio: 'Operations, people culture, and day-to-day coordination across all five practices.',
-    initials: 'SH',
-    photo: '/src/assets/images/team_shital_lead_1796114860305.jpg',
-    focus: 'People · Delivery Operations',
-  },
-  {
-    name: 'Riya Mehta',
-    role: 'Operations Lead',
-    department: 'Management',
-    bio: 'Coordinates internal sprints, cross-vertical milestones, and client delivery schedules.',
-    initials: 'RM',
-    photo: '/src/assets/images/team_riya_ops_1796115051022.jpg',
-    focus: 'Sprint Pacing · QA Gates',
-  },
-  {
-    name: 'Kunal Shah',
-    role: 'Finance Manager',
-    department: 'Management',
-    bio: 'Handles commercial structuring, compliance governance, and financial reporting.',
-    initials: 'KS',
-    photo: '/src/assets/images/team_kunal_finance_1796115051578.jpg',
-    focus: 'Finance · LLP Compliance',
-  },
-  {
-    name: 'Deepak',
-    role: 'Engineering Lead',
+    name: 'Shon Fernandes',
+    role: 'Developer',
     department: 'Development',
-    bio: 'Technical architecture and end-to-end product delivery from specification to launch.',
-    initials: 'DP',
-    photo: '/src/assets/images/team_deepak_lead_1796114859794.jpg',
-    focus: 'Systems Architecture · Cloud',
+    bio: 'Builds fast, resilient product experiences across the modern web stack.',
+    initials: 'SF',
+    photo: shonFernandesPhoto,
+    focus: 'Web Platforms · APIs',
   },
   {
-    name: 'Arjun Patel',
-    role: 'Full-Stack Developer',
-    department: 'Development',
-    bio: 'Engineers web platforms and connects front-end interfaces with resilient backend services.',
-    initials: 'AP',
-    photo: '/src/assets/images/team_arjun_dev_1796115052555.jpg',
-    focus: 'TypeScript · Node.js',
-  },
-  {
-    name: 'Meera Joshi',
-    role: 'Frontend Developer',
-    department: 'Development',
-    bio: 'Translates design systems into responsive, high-framerate, accessible interfaces.',
-    initials: 'MJ',
-    photo: '/src/assets/images/team_meera_frontend_1796115052558.jpg',
-    focus: 'React · Motion & A11y',
-  },
-  {
-    name: 'Rohan Desai',
-    role: 'Backend Developer',
-    department: 'Development',
-    bio: 'Designs data schemas, webhook pipelines, and automated WhatsApp & SMS integrations.',
-    initials: 'RD',
-    photo: '/src/assets/images/team_rohan_backend_1796115053258.jpg',
-    focus: 'PostgreSQL · Messaging APIs',
-  },
-  {
-    name: 'Ananya Verma',
+    name: 'Aarti Desvariya',
     role: 'Creative Director',
     department: 'Creative',
-    bio: 'Leads brand identity systems, UI/UX direction, and editorial visual storytelling.',
-    initials: 'AV',
-    photo: '/src/assets/images/team_ananya_creative_1796114861534.jpg',
+    bio: 'Owns brand identity, art direction, and the editorial quality of every launch.',
+    initials: 'AD',
+    photo: aartiDesvariyaPhoto,
     focus: 'Brand Systems · Art Direction',
   },
   {
-    name: 'Vivaan Bhatt',
-    role: 'Content Lead',
+    name: 'Ankita Chauhan',
+    role: 'Performance Marketing Lead',
     department: 'Marketing',
-    bio: 'Plans and produces narrative content across brand, social, and campaign channels.',
-    initials: 'VB',
-    photo: '/src/assets/images/team_vivaan_marketing_1796114862214.jpg',
-    focus: 'Editorial · Brand Narrative',
+    bio: 'Runs paid acquisition, lifecycle funnels, and performance reporting that compounds.',
+    initials: 'AC',
+    photo: ankitaChauhanPhoto,
+    focus: 'Paid Media · Lifecycle',
   },
   {
-    name: 'Shon',
-    role: 'Digital Lead',
-    department: 'Digital',
-    bio: 'Oversees digital products, growth performance, and conversion-focused online experiences.',
-    initials: 'SH',
-    photo: '/src/assets/images/team_shon_digital_1796114861659.jpg',
-    focus: 'Digital Strategy · Growth',
+    name: 'Ganesh Salkar',
+    role: 'Managing Partner',
+    department: 'Management',
+    bio: 'Leads client governance and translates business goals into accountable delivery.',
+    initials: 'GS',
+    photo: ganeshSalkarPhoto,
+    focus: 'Client Governance · Growth',
   },
   {
-    name: 'Kabir Malhotra',
-    role: 'Performance Marketer',
-    department: 'Digital',
-    bio: 'Manages paid acquisition budgets, creative testing, and weekly ROAS reporting.',
-    initials: 'KM',
-    photo: '/src/assets/images/team_kabir_growth_1796115053624.jpg',
-    focus: 'Paid Media · Funnel ROAS',
-  },
-  {
-    name: 'Siddharth Nair',
-    role: 'Motion & Video Lead',
+    name: 'Dhanashree Godke',
+    role: 'Product Designer',
     department: 'Creative',
-    bio: 'Directs short-form reels, product launch films, and kinetic campaign graphics.',
-    initials: 'SN',
-    focus: 'Cinema · Short-Form Motion',
+    bio: 'Shapes design systems into clear, accessible, high-conversion interfaces.',
+    initials: 'DG',
+    photo: dhanashreeGodkePhoto,
+    focus: 'Product Design · UX Systems',
   },
   {
-    name: 'Nandini Rao',
-    role: 'Campaign Strategist',
+    name: 'Joseph Shetty',
+    role: 'Full-Stack Developer',
+    department: 'Development',
+    bio: 'Connects front-end craft with dependable backend architecture and integrations.',
+    initials: 'JS',
+    photo: josephShettyPhoto,
+    focus: 'Full-Stack · Integrations',
+  },
+  {
+    name: 'Hema Tiwari',
+    role: 'People & Culture Lead',
+    department: 'Management',
+    bio: 'Builds the people systems, culture, and hiring engine behind the delivery pods.',
+    initials: 'HT',
+    photo: hemaTiwariPhoto,
+    focus: 'People · Culture',
+  },
+  {
+    name: 'Mahima Redkar',
+    role: 'Brand Strategist',
     department: 'Marketing',
-    bio: 'Coordinates lifecycle WhatsApp, email journeys, and multi-channel campaign execution.',
-    initials: 'NR',
-    focus: 'Lifecycle · CRM Automation',
+    bio: 'Turns positioning into campaigns, stories, and content that earn attention.',
+    initials: 'MR',
+    photo: mahimaRedkarPhoto,
+    focus: 'Brand Narrative · Content',
   },
   {
-    name: 'Tara Singh',
-    role: 'SEO Specialist',
-    department: 'Digital',
-    bio: 'Architects technical search visibility, schema markup, and content hierarchy.',
-    initials: 'TS',
-    focus: 'Technical SEO · Intent Mapping',
+    name: 'Pooja Pal',
+    role: 'Client Success Manager',
+    department: 'Management',
+    bio: 'Keeps every engagement on track with clear communication and measurable outcomes.',
+    initials: 'PP',
+    photo: poojaPalPhoto,
+    focus: 'Client Success · Delivery',
   },
   {
-    name: 'Dev Kulkarni',
-    role: 'Analytics Specialist',
+    name: 'Priya Tiwari',
+    role: 'Digital Growth Strategist',
     department: 'Digital',
-    bio: 'Builds server-side attribution pipelines and turns behavioral data into product decisions.',
-    initials: 'DK',
-    focus: 'Attribution · Product Analytics',
+    bio: 'Connects search, content, and digital touchpoints into one growth engine.',
+    initials: 'PT',
+    photo: priyaTiwariPhoto,
+    focus: 'Digital Strategy · SEO',
+  },
+  {
+    name: 'Vinay Pawar',
+    role: 'Cloud & DevOps Engineer',
+    department: 'Development',
+    bio: 'Keeps production fast, observable, and secure across cloud infrastructure.',
+    initials: 'VP',
+    photo: vinayPawarPhoto,
+    focus: 'Cloud · DevOps',
   },
 ];
 
@@ -1040,14 +1131,14 @@ export const LEGAL_DOCUMENTS: Record<string, { title: string; updated: string; b
     body: [
       'Acticos Infotech LLP collects only the contact and project inquiry details voluntarily submitted through our booking and consultation forms.',
       'We never sell client data to third-party brokers. All enterprise messaging and FileGPT document indexing runs under strict tenant isolation.',
-      'For data access or deletion requests, contact hello@acticosinfotech.com.',
+      'For data access or deletion requests, contact acticosinfotech@gmail.com.',
     ],
   },
   terms: {
     title: 'Terms & Conditions',
     updated: 'Updated November 2026',
     body: [
-      'All software, creative, marketing, and event engagements are governed by mutually executed Statements of Work specifying deliverables, timelines, and IP transfer terms.',
+      'All marketing, creative, CRM, software, cloud, and media engagements are governed by mutually executed Statements of Work specifying deliverables, timelines, and IP transfer terms.',
       'Platform SLAs for Unified Inbox, WhatsApp Business API, and AI Products are provided per enterprise subscription agreement.',
     ],
   },

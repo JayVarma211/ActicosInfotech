@@ -279,4 +279,12 @@ export const CmsModel = {
       [Number(id)]
     );
   },
+
+  async recordRevision(entity) {
+    return insertRow(
+      'INSERT INTO cms_revision (entity) VALUES ($1)',
+      '',
+      [entity]
+    );
+  },
 };

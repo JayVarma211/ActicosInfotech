@@ -66,3 +66,39 @@ export function putApi<T = unknown>(
 export function deleteApi<T = unknown>(endpoint: string, token?: string | null) {
   return requestApi<T>('DELETE', endpoint, undefined, token);
 }
+
+function readFileAsBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read the selected file.'));
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      const base64 = result.includes(',') ? result.slice(result.indexOf(',') + 1) : result;
+      resolve(base64);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * Uploads an image to the Neon Object Storage bucket through the API and
+ * returns a same-origin URL that can be stored in the CMS.
+ */
+export async function uploadImageToStorage(
+  file: File,
+  token: string
+): Promise<string> {
+  const dataBase64 = await readFileAsBase64(file);
+  const res = await postApi<{ key: string; url: string }>(
+    '/admin/uploads',
+    {
+      filename: file.name,
+      contentType: file.type || 'image/png',
+      dataBase64,
+    },
+    token
+  );
+  if (!res.data?.url) throw new Error('The upload did not return a URL.');
+  return res.data.url;
+}
+

@@ -1,10 +1,21 @@
 import { env } from '../config/env.js';
+import { putObject } from '../config/storage.js';
+import { sealCmsRevision, sealLiveActivity } from '../realtime.js';
 import { signAdminToken } from '../middleware/adminAuth.js';
 import { badRequest, cleanString } from '../middleware/validate.js';
 import { CmsModel } from '../models/cms.model.js';
 import { DemoBookingModel } from '../models/demoBooking.model.js';
 import { ContactInquiryModel } from '../models/contactInquiry.model.js';
 import { CareerApplicationModel } from '../models/careerApplication.model.js';
+
+async function publishCmsChange(entity) {
+  try {
+    await CmsModel.recordRevision(entity);
+  } catch (err) {
+    // A revision marker failure must not roll back a successful admin edit.
+    console.error(`[CMS] Could not publish ${entity} revision:`, err.message);
+  }
+}
 
 export const AdminController = {
   async login(req, res, next) {
@@ -121,6 +132,7 @@ export const AdminController = {
         photo,
         sortOrder,
       });
+      await publishCmsChange('team');
       res.status(201).json({ success: true, data: created });
     } catch (err) {
       next(err);
@@ -148,6 +160,7 @@ export const AdminController = {
         photo,
         sortOrder,
       });
+      await publishCmsChange('team');
       res.json({ success: true, message: 'Team member updated.' });
     } catch (err) {
       next(err);
@@ -157,6 +170,7 @@ export const AdminController = {
   async deleteTeam(req, res, next) {
     try {
       await CmsModel.deleteTeamMember(req.params.id);
+      await publishCmsChange('team');
       res.json({ success: true, message: 'Team member removed.' });
     } catch (err) {
       next(err);
@@ -188,6 +202,7 @@ export const AdminController = {
           : [],
         image: cleanString(req.body.image),
       });
+      await publishCmsChange('service');
       res.json({ success: true, data: saved });
     } catch (err) {
       next(err);
@@ -212,6 +227,7 @@ export const AdminController = {
         ogDescription: cleanString(req.body.ogDescription) || description,
         keywords: cleanString(req.body.keywords),
       });
+      await publishCmsChange('seo');
       res.json({ success: true, data: saved });
     } catch (err) {
       next(err);
@@ -237,6 +253,7 @@ export const AdminController = {
         imageUrl,
         altText,
       });
+      await publishCmsChange('image');
       res.json({ success: true, data: saved });
     } catch (err) {
       next(err);
@@ -246,15 +263,77 @@ export const AdminController = {
   async deleteImage(req, res, next) {
     try {
       await CmsModel.deleteImage(req.params.id);
+      await publishCmsChange('image');
       res.json({ success: true, message: 'Image deleted.' });
     } catch (err) {
       next(err);
     }
   },
 
-  // --- Public CMS read ---
-  async publicCms(_req, res, next) {
+  // --- Realtime live activity ---
+  async liveActivity(_req, res, next) {
     try {
+      const sealed = await sealLiveActivity();
+      res.json({ success: true, data: sealed });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // --- Object Storage ---
+  async uploadImage(req, res, next) {
+    try {
+      const filename = cleanString(req.body.filename) || 'upload';
+      const contentType =
+        cleanString(req.body.contentType) || 'application/octet-stream';
+      const dataBase64 =
+        typeof req.body.dataBase64 === 'string' ? req.body.dataBase64 : '';
+
+      if (!contentType.startsWith('image/')) {
+        throw badRequest('Only image uploads are supported.');
+      }
+      if (!dataBase64) {
+        throw badRequest('A base64 image payload is required.');
+      }
+
+      const buffer = Buffer.from(dataBase64, 'base64');
+      if (!buffer.length) {
+        throw badRequest('The uploaded image is empty.');
+      }
+      if (buffer.length > 10 * 1024 * 1024) {
+        throw badRequest('Images must be 10 MB or smaller.');
+      }
+
+      const safeName =
+        filename
+          .toLowerCase()
+          .replace(/[^a-z0-9.]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(-80) || 'image';
+      const key = `site/${Date.now()}-${safeName}`;
+
+      await putObject(key, buffer, contentType);
+      res.status(201).json({
+        success: true,
+        data: { key, url: `/api/media/${key}` },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // --- Public CMS live revision signal ---
+  async publicCmsLive(_req, res, next) {
+    try {
+      const sealed = await sealCmsRevision();
+      res.json({ success: true, data: sealed });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // --- Public CMS read ---
+  async publicCms(_req, res, next) {    try {
       const [team, services, seo, images] = await Promise.all([
         CmsModel.listTeam(),
         CmsModel.listServices(),

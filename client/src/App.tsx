@@ -14,12 +14,19 @@ import CompanyPages from './components/CompanyPages';
 import BookDemoPage from './components/BookDemoPage';
 import AdminPanel from './components/AdminPanel';
 import CtaAndFooter from './components/CtaAndFooter';
-import { getApi } from './utils/api';
 import { LegalModal } from './components/BookingModal';
 import Preloader from './components/Preloader';
-import { PageRoute } from './data/acticosData';
+import { PageRoute, ServiceId } from './data/acticosData';
+import { useCms } from './cms/CmsProvider';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const LEGACY_PLATFORM_SLUGS: Record<string, ServiceId> = {
+  development: 'software-development',
+  creative: 'social-media-creative',
+  marketing: 'digital-marketing',
+  events: 'media-production',
+};
 
 function routeToPath(route: PageRoute): string {
   if (route.type === 'home') return '/';
@@ -39,13 +46,10 @@ function pathToRoute(pathname: string, hash = ''): PageRoute {
   if (clean === 'admin') return { type: 'admin' };
 
   const [section, slug] = clean.split('/');
-  if (
-    section === 'platform' &&
-    (slug === 'development' ||
-      slug === 'creative' ||
-      slug === 'marketing' ||
-      slug === 'events')
-  ) {
+  if (section === 'platform' && LEGACY_PLATFORM_SLUGS[slug]) {
+    return { type: 'vertical', id: LEGACY_PLATFORM_SLUGS[slug] };
+  }
+  if (section === 'platform' && slug) {
     return { type: 'vertical', id: slug };
   }
   if (
@@ -62,6 +66,7 @@ function pathToRoute(pathname: string, hash = ''): PageRoute {
 }
 
 export default function App() {
+  const { seo } = useCms();
   const [route, setRoute] = useState<PageRoute>(() =>
     pathToRoute(window.location.pathname, window.location.hash)
   );
@@ -110,25 +115,14 @@ export default function App() {
         ? route.id
         : route.type;
 
-    getApi<{
-      seo?: Array<{
-        pageKey: string;
-        title: string;
-        description: string;
-        keywords?: string;
-      }>;
-    }>('/public/cms')
-      .then((res) => {
-        const match = res.data?.seo?.find((s) => s.pageKey === pageKey);
-        if (!match) return;
-        if (match.title) document.title = match.title;
-        if (match.description) {
-          const metaDesc = document.querySelector('meta[name="description"]');
-          if (metaDesc) metaDesc.setAttribute('content', match.description);
-        }
-      })
-      .catch(() => {});
-  }, [route]);
+    const match = seo.find((s) => s.pageKey === pageKey);
+    if (!match) return;
+    if (match.title) document.title = match.title;
+    if (match.description) {
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) metaDesc.setAttribute('content', match.description);
+    }
+  }, [route, seo]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -168,16 +162,24 @@ export default function App() {
   };
 
   const routeKey = JSON.stringify(route);
+  const isDarkPage = route.type === 'home' || route.type === 'vertical';
 
   return (
     <MotionConfig reducedMotion="never">
       <Preloader />
-      <div className="min-h-screen bg-[#F7F7F4] text-[#0B0F17] flex flex-col justify-between">
+      <div
+        className={`min-h-screen flex flex-col justify-between ${
+          isDarkPage
+            ? 'bg-[#151818] text-white'
+            : 'bg-[#F7F7F4] text-[#0B0F17]'
+        }`}
+      >
         {route.type !== 'admin' && (
           <Navbar
             currentRoute={route}
             onNavigate={handleNavigate}
             onOpenBooking={handleOpenBooking}
+            dark={isDarkPage}
           />
         )}
 
@@ -193,7 +195,10 @@ export default function App() {
               {route.type === 'home' && (
                 <>
                   <HeroSection onOpenBooking={handleOpenBooking} />
-                  <VerticalsSection onOpenBooking={handleOpenBooking} />
+                  <VerticalsSection
+                    onOpenBooking={handleOpenBooking}
+                    onNavigate={handleNavigate}
+                  />
                   <ProcessSection onOpenBooking={handleOpenBooking} />
                   <WhyAndTeamSection />
                 </>

@@ -3,8 +3,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Check, CheckCheck, Send } from 'lucide-react';
-import { HERO_STUDIO_IMAGE, INBOX_SCENARIOS } from '../data/acticosData';
-import { getApi } from '../utils/api';
+import { INBOX_SCENARIOS } from '../data/acticosData';
+import { useCms } from '../cms/CmsProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,16 +19,7 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
 
   const [activeScenarioId, setActiveScenarioId] = useState(INBOX_SCENARIOS[0].id);
   const [sentIds, setSentIds] = useState<Record<string, boolean>>({});
-  const [heroImage, setHeroImage] = useState(HERO_STUDIO_IMAGE);
-
-  useEffect(() => {
-    getApi<{ images?: Array<{ slotKey: string; imageUrl: string }> }>('/public/cms')
-      .then((res) => {
-        const match = res.data?.images?.find((img) => img.slotKey === 'hero-studio');
-        if (match?.imageUrl) setHeroImage(match.imageUrl);
-      })
-      .catch(() => {});
-  }, []);
+  const { heroImage } = useCms();
 
   const activeScenario =
     INBOX_SCENARIOS.find((s) => s.id === activeScenarioId) ?? INBOX_SCENARIOS[0];
@@ -87,23 +78,23 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
     <section
       id="top"
       ref={heroRef}
-      className="relative overflow-hidden bg-[#F7F7F4] pt-10 pb-20 md:pt-14 md:pb-24 border-b border-slate-900/8"
+      className="relative overflow-hidden bg-[#151818] pt-10 pb-20 md:pt-14 md:pb-24 border-b border-white/10"
     >
       <div className="max-w-[1280px] mx-auto px-6 md:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
           {/* Left Column: Editorial Headline & Value Prop */}
           <div className="lg:col-span-6 flex flex-col justify-between py-2">
             <div>
-              <p className="hero-reveal text-xs font-medium tracking-[0.14em] text-slate-500 uppercase mb-5">
+              <p className="hero-reveal text-xs font-medium tracking-[0.14em] text-white/45 uppercase mb-5">
                 Technology · Creativity · Communication · Growth
               </p>
 
               <h1
-                className="hero-reveal font-bold tracking-[-0.03em] leading-[1.05] text-[#0B0F17] mb-6"
+                className="hero-reveal font-bold tracking-[-0.03em] leading-[1.05] text-white mb-6"
                 style={{ fontSize: 'clamp(2.35rem, 4.1vw, 3.8rem)' }}
               >
                 Technology that{' '}
-                <span className="font-editorial-italic text-[#529d44] font-medium">
+                <span className="font-editorial-italic text-[#B9EF82] font-medium">
                   builds.
                 </span>
                 <br />
@@ -112,7 +103,7 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
                 Growth that lasts.
               </h1>
 
-              <p className="hero-reveal text-base md:text-lg leading-relaxed text-slate-600 max-w-xl mb-8">
+              <p className="hero-reveal text-base md:text-lg leading-relaxed text-white/60 max-w-xl mb-8">
                 Acticos Infotech LLP unites software engineering, brand design, AI-powered
                 customer communication, and performance marketing into one connected
                 partner—helping ambitious businesses ship faster and scale cleanly.
@@ -122,10 +113,10 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
                 <button
                   type="button"
                   onClick={handleScrollToVerticals}
-                  className="inline-flex items-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full bg-[#0B0F17] text-white text-sm font-semibold hover:bg-slate-800 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F135]"
+                  className="inline-flex items-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full bg-[#B9EF82] text-[#151818] text-sm font-semibold hover:bg-[#a9e46d] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B9EF82]"
                 >
-                  <span>Explore Our Verticals</span>
-                  <span className="w-8 h-8 rounded-full bg-[#B8F135] text-[#0B0F17] flex items-center justify-center">
+                  <span>Explore Our Services</span>
+                  <span className="w-8 h-8 rounded-full bg-[#151818] text-[#B9EF82] flex items-center justify-center">
                     <ArrowRight className="w-4 h-4" />
                   </span>
                 </button>
@@ -133,7 +124,7 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
                 <button
                   type="button"
                   onClick={() => onOpenBooking('Business Consultation')}
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full border border-slate-900/15 bg-white text-[#0B0F17] text-sm font-semibold hover:border-slate-900/35 hover:bg-slate-50 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8F135]"
+                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full border border-white/15 bg-white/[0.04] text-white text-sm font-semibold hover:border-white/30 hover:bg-white/[0.08] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B9EF82]"
                 >
                   <span>Start a Conversation</span>
                 </button>
@@ -141,28 +132,28 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
             </div>
 
             {/* Clean unboxed KPI strip */}
-            <div className="hero-reveal grid grid-cols-3 gap-6 pt-7 border-t border-slate-900/10">
+            <div className="hero-reveal grid grid-cols-3 gap-6 pt-7 border-t border-white/10">
               <div>
-                <div className="text-2xl md:text-3xl font-bold tracking-tight text-[#0B0F17] tabular-nums">
-                  04
+                <div className="text-2xl md:text-3xl font-bold tracking-tight text-white tabular-nums">
+                  06
                 </div>
-                <div className="text-xs md:text-sm text-slate-400 mt-1">
-                  Integrated Verticals
+                <div className="text-xs md:text-sm text-white/40 mt-1">
+                  Service Verticals
                 </div>
               </div>
               <div>
-                <div className="text-2xl md:text-3xl font-bold tracking-tight text-[#0B0F17] tabular-nums">
+                <div className="text-2xl md:text-3xl font-bold tracking-tight text-white tabular-nums">
                   &lt; 90s
                 </div>
-                <div className="text-xs md:text-sm text-slate-400 mt-1">
+                <div className="text-xs md:text-sm text-white/40 mt-1">
                   WhatsApp to SMS Failover
                 </div>
               </div>
               <div>
-                <div className="text-2xl md:text-3xl font-bold tracking-tight text-[#0B0F17] tabular-nums">
+                <div className="text-2xl md:text-3xl font-bold tracking-tight text-white tabular-nums">
                   3
                 </div>
-                <div className="text-xs md:text-sm text-slate-400 mt-1">
+                <div className="text-xs md:text-sm text-white/40 mt-1">
                   Proprietary AI Products
                 </div>
               </div>
@@ -173,12 +164,12 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
           <div className="lg:col-span-6 flex">
             <div
               ref={consoleRef}
-              className="relative w-full rounded-2xl overflow-hidden border border-white/10 bg-[#080B12] p-4 sm:p-6 flex flex-col justify-between min-h-[500px]"
+              className="relative w-full rounded-2xl overflow-hidden border border-white/10 bg-[#101312] p-4 sm:p-6 flex flex-col justify-between min-h-[500px]"
             >
               {/* Subtle Studio Photography Backdrop with Parallax */}
               <div
                 ref={bgParallaxRef}
-                className="absolute inset-0 -top-8 -bottom-8 opacity-25 pointer-events-none"
+                className="absolute inset-0 -top-8 -bottom-8 opacity-20 pointer-events-none"
                 aria-hidden="true"
               >
                 <img
@@ -187,20 +178,20 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#080B12] via-[#080B12]/70 to-[#080B12]/80" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#101312] via-[#101312]/80 to-[#101312]/85" />
               </div>
 
               {/* Console Top Chrome + Scenario Switcher */}
               <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
-                <div className="flex items-center gap-2 font-mono text-xs text-slate-300">
+                <div className="flex items-center gap-2 font-mono text-xs text-white/45">
                   <span>app.acticosinfotech.com</span>
-                  <span className="text-slate-400">/</span>
-                  <span className="text-white font-medium">inbox</span>
+                  <span className="text-white/25">/</span>
+                  <span className="text-white/85 font-medium">inbox</span>
                 </div>
 
                 {/* Interactive Scenario Segmented Tabs */}
                 <div
-                  className="flex items-center gap-1 p-1 rounded-lg bg-white/8 border border-white/10"
+                  className="flex items-center gap-1 p-1 rounded-lg bg-white/5 border border-white/10"
                   role="tablist"
                   aria-label="Workflow simulation scenarios"
                 >
@@ -215,15 +206,15 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
                         onClick={() => setActiveScenarioId(scenario.id)}
                         className={`relative px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           active
-                            ? 'text-[#080B12]'
-                            : 'text-slate-300 hover:text-white'
+                            ? 'text-[#151818]'
+                            : 'text-white/55 hover:text-white'
                         }`}
                       >
                         {active && (
                           <motion.span
                             layoutId="hero-scenario-pill"
                             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                            className="absolute inset-0 rounded-md bg-[#B8F135]"
+                            className="absolute inset-0 rounded-md bg-[#B9EF82]"
                             aria-hidden="true"
                           />
                         )}
@@ -242,41 +233,41 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative z-10 my-4 bg-[#F7F7F4] rounded-xl border border-white/15 overflow-hidden grid grid-cols-1 md:grid-cols-12"
+                  className="relative z-10 my-4 rounded-xl border border-white/12 overflow-hidden grid grid-cols-1 md:grid-cols-12 bg-[#1B1F1E]"
                 >
                 {/* Thread Panel */}
-                <div className="md:col-span-7 p-4 sm:p-5 flex flex-col justify-between bg-white">
+                <div className="md:col-span-7 p-4 sm:p-5 flex flex-col justify-between bg-[#1B1F1E]">
                   <div>
-                    <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-900/8">
+                    <div className="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-full bg-slate-100 text-[#529d44] font-semibold text-xs flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-[#B9EF82]/15 text-[#B9EF82] font-semibold text-xs flex items-center justify-center shrink-0">
                           {activeScenario.initials}
                         </div>
                         <div className="min-w-0">
-                          <div className="text-sm font-semibold text-[#0B0F17] truncate">
+                          <div className="text-sm font-semibold text-white leading-snug">
                             {activeScenario.customerName}
                           </div>
-                          <div className="text-xs text-slate-500 font-mono truncate">
+                          <div className="text-xs text-white/40 font-mono leading-snug">
                             {activeScenario.channelMeta}
                           </div>
                         </div>
                       </div>
-                      <span className="text-xs font-medium text-amber-700 shrink-0">
+                      <span className="text-xs font-medium text-[#B9EF82] shrink-0">
                         {activeScenario.priority}
                       </span>
                     </div>
 
                     {/* Customer Inbound Message */}
                     <div className="mt-4 space-y-3">
-                      <div className="rounded-xl bg-[#F3F4F0] p-3.5 text-sm text-[#0B0F17] leading-relaxed">
+                      <div className="rounded-xl bg-white/[0.05] p-3.5 text-sm text-white/80 leading-relaxed">
                         <p>{activeScenario.inboundMessage}</p>
-                        <div className="mt-1.5 font-mono text-[11px] text-slate-400">
+                        <div className="mt-1.5 font-mono text-[11px] text-white/35">
                           {activeScenario.inboundTime}
                         </div>
                       </div>
 
                       {!isSent && activeScenario.failoverBanner && (
-                        <div className="py-1.5 px-3 rounded-lg bg-[#F3F4F0] border border-slate-900/10 text-slate-600 font-mono text-[11px] flex items-center justify-between gap-2">
+                        <div className="py-1.5 px-3 rounded-lg bg-white/[0.04] border border-white/10 text-white/50 font-mono text-[11px] flex items-center justify-between gap-2">
                           <span>{activeScenario.failoverBanner}</span>
                         </div>
                       )}
@@ -285,15 +276,15 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
                       <div
                         className={`rounded-xl p-3.5 text-sm leading-relaxed border transition-colors duration-200 ${
                           isSent
-                            ? 'bg-[#EEF4FF] border-[#B8F135]/25 text-[#0B0F17]'
-                            : 'bg-[#0F1420] border-white/15 text-slate-200'
+                            ? 'bg-[#B9EF82]/12 border-[#B9EF82]/30 text-white'
+                            : 'bg-[#B9EF82]/8 border-[#B9EF82]/20 text-white/80'
                         }`}
                       >
                         <p>{activeScenario.draftReply}</p>
-                        <div className="mt-1.5 flex items-center justify-between font-mono text-[11px] text-slate-400">
+                        <div className="mt-1.5 flex items-center justify-between font-mono text-[11px] text-white/35">
                           <span>{activeScenario.draftTime}</span>
                           {isSent && (
-                            <span className="inline-flex items-center gap-1 text-[#529d44] font-medium">
+                            <span className="inline-flex items-center gap-1 text-[#B9EF82] font-medium">
                               <CheckCheck className="w-3.5 h-3.5" />
                               Sent
                             </span>
@@ -304,8 +295,8 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
                   </div>
 
                   {/* Interactive Action Bar */}
-                  <div className="mt-4 pt-3 border-t border-slate-900/10 flex items-center justify-between gap-3">
-                    <span className="font-mono text-[11px] text-slate-400 truncate">
+                  <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+                    <span className="font-mono text-[11px] text-white/35 leading-snug">
                       {isSent ? activeScenario.sentConfirmation : activeScenario.systemNote}
                     </span>
                     <button
@@ -314,8 +305,8 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
                       disabled={isSent}
                       className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         isSent
-                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 cursor-default'
-                          : 'bg-[#B8F135] text-[#080B12] hover:bg-blue-800'
+                          ? 'bg-white/10 text-white/60 border border-white/10 cursor-default'
+                          : 'bg-[#B9EF82] text-[#151818] hover:bg-[#a9e46d]'
                       }`}
                     >
                       {isSent ? (
@@ -334,13 +325,13 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
                 </div>
 
                 {/* Workflow Intelligence Sidebar */}
-                <div className="md:col-span-5 bg-[#F7F7F4] p-4 sm:p-5 border-t md:border-t-0 md:border-l border-slate-900/8 flex flex-col justify-between">
+                <div className="md:col-span-5 bg-[#151918] p-4 sm:p-5 border-t md:border-t-0 md:border-l border-white/10 flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between pb-3 border-b border-slate-900/8">
-                      <span className="text-xs font-semibold text-[#0B0F17]">
+                    <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                      <span className="text-xs font-semibold text-white">
                         Workflow Intelligence
                       </span>
-                      <span className="font-mono text-[11px] text-[#529d44]">
+                      <span className="font-mono text-[11px] text-[#B9EF82]">
                         {isSent ? 'Completed' : 'Ready'}
                       </span>
                     </div>
@@ -353,17 +344,17 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
                             <span
                               className={`mt-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-mono shrink-0 ${
                                 completed
-                                  ? 'bg-[#B8F135] text-white'
-                                  : 'bg-[#B8F135] text-[#0B0F17]'
+                                  ? 'bg-[#B9EF82] text-[#151818]'
+                                  : 'bg-white/10 text-white/60'
                               }`}
                             >
                               {completed ? <Check className="w-2.5 h-2.5" /> : idx + 1}
                             </span>
                             <div className="min-w-0">
-                              <div className="text-xs font-semibold text-[#0B0F17]">
+                              <div className="text-xs font-semibold text-white/85">
                                 {step.label}
                               </div>
-                              <div className="text-[11px] text-slate-400 leading-snug">
+                              <div className="text-[11px] text-white/35 leading-snug">
                                 {step.detail}
                               </div>
                             </div>
@@ -373,7 +364,7 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
                     </ol>
                   </div>
 
-                  <div className="mt-5 pt-3 border-t border-slate-900/10 text-[11px] text-slate-400">
+                  <div className="mt-5 pt-3 border-t border-white/10 text-[11px] text-white/35">
                     One customer record · Smart AI-to-human handover
                   </div>
                 </div>
@@ -381,12 +372,12 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
               </AnimatePresence>
 
               {/* Console Footer Attribution */}
-              <div className="relative z-10 flex items-center justify-between text-xs text-slate-400">
+              <div className="relative z-10 flex items-center justify-between text-xs text-white/35">
                 <span>Interactive preview · Switch tabs above to test workflows</span>
                 <button
                   type="button"
                   onClick={() => onOpenBooking('Unified Inbox & AI Suite')}
-                  className="text-[#529d44] hover:underline font-medium whitespace-nowrap cursor-pointer"
+                  className="text-[#B9EF82] hover:underline font-medium whitespace-nowrap cursor-pointer"
                 >
                   Request sandbox access
                 </button>

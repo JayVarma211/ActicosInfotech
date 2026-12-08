@@ -1,13 +1,14 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from 'lucide-react';
-import { PageRoute, VERTICALS } from '../data/acticosData';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { PageRoute } from '../data/acticosData';
+import { useCms } from '../cms/CmsProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
 interface VerticalDetailPageProps {
-  verticalId: 'development' | 'creative' | 'marketing' | 'events';
+  verticalId: string;
   onNavigate: (route: PageRoute) => void;
   onOpenBooking: (presetTopic?: string) => void;
 }
@@ -18,10 +19,14 @@ export default function VerticalDetailPage({
   onOpenBooking,
 }: VerticalDetailPageProps) {
   const pageRef = useRef<HTMLDivElement>(null);
+  const { services } = useCms();
 
-  const currentIndex = VERTICALS.findIndex((v) => v.id === verticalId);
-  const vertical = VERTICALS[currentIndex >= 0 ? currentIndex : 0];
-  const nextVertical = VERTICALS[(currentIndex + 1) % VERTICALS.length];
+  const currentIndex = services.findIndex((v) => v.id === verticalId);
+  const vertical = services[currentIndex >= 0 ? currentIndex : 0];
+  const nextVertical = services[(currentIndex + 1) % services.length];
+
+  const titleParts = vertical.title.split(' & ');
+  const groupCount = vertical.groups.length;
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,15 +41,15 @@ export default function VerticalDetailPage({
         clearProps: 'transform',
       });
 
-      gsap.from('.vp-module', {
-        y: 20,
-        duration: 0.55,
-        stagger: 0.08,
+      gsap.from('.vp-row', {
+        y: 16,
+        duration: 0.5,
+        stagger: 0.05,
         ease: 'power2.out',
         clearProps: 'transform',
         scrollTrigger: {
-          trigger: '.vp-modules-grid',
-          start: 'top 88%',
+          trigger: '.vp-rows',
+          start: 'top 90%',
           once: true,
         },
       });
@@ -54,39 +59,42 @@ export default function VerticalDetailPage({
   }, [verticalId]);
 
   return (
-    <div ref={pageRef} className="bg-[#F7F7F4] text-[#0B0F17]">
+    <div ref={pageRef} className="bg-[#151818] text-white">
       {/* Hero */}
-      <section className="pt-12 pb-20 md:pt-16 md:pb-24 border-b border-slate-900/10">
-        <div className="max-w-[1280px] mx-auto px-6 md:px-10">
+      <section className="relative overflow-hidden pt-12 pb-20 md:pt-16 md:pb-24 border-b border-white/10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[480px] opacity-[0.08]"
+          style={{
+            background:
+              'radial-gradient(55% 100% at 15% 0%, #B9EF82 0%, transparent 70%)',
+          }}
+        />
+        <div className="relative max-w-[1280px] mx-auto px-6 md:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-between py-2">
               <div>
-                <div className="vp-reveal font-mono text-xs text-[#529d44] tabular-nums mb-3">
-                  Vertical {vertical.index} · Platform Practice
+                <div className="vp-reveal font-mono text-xs text-[#B9EF82] tabular-nums mb-3">
+                  Service {vertical.index} · Platform Practice
                 </div>
                 <h1
-                  className="vp-reveal font-bold tracking-[-0.03em] leading-[1.06] text-[#0B0F17] mb-4"
-                  style={{ fontSize: 'clamp(2.3rem, 4vw, 3.6rem)' }}
+                  className="vp-reveal font-bold tracking-[-0.03em] leading-[1.06] text-white mb-4"
+                  style={{ fontSize: 'clamp(2.2rem, 3.9vw, 3.5rem)' }}
                 >
-                  {vertical.title.split(' & ')[0]}{' '}
-                  {vertical.title.includes('&') && (
+                  {titleParts[0]}{' '}
+                  {titleParts.length > 1 && (
                     <>
                       &amp;{' '}
-                      <span className="font-editorial-italic text-[#529d44] font-medium">
-                        {vertical.title.split(' & ')[1]}
+                      <span className="font-editorial-italic text-[#B9EF82] font-medium">
+                        {titleParts.slice(1).join(' & ')}
                       </span>
                     </>
                   )}
-                  {!vertical.title.includes('&') && (
-                    <span className="font-editorial-italic text-[#529d44] font-medium">
-                      Practice
-                    </span>
-                  )}
                 </h1>
-                <p className="vp-reveal text-lg font-medium text-[#529d44] mb-3">
+                <p className="vp-reveal text-lg font-medium text-[#B9EF82] mb-3">
                   {vertical.tagline}
                 </p>
-                <p className="vp-reveal text-base text-slate-600 leading-relaxed max-w-xl mb-8">
+                <p className="vp-reveal text-base text-white/65 leading-relaxed max-w-xl mb-8">
                   {vertical.heroSummary}
                 </p>
 
@@ -94,10 +102,10 @@ export default function VerticalDetailPage({
                   <button
                     type="button"
                     onClick={() => onOpenBooking(vertical.title)}
-                    className="inline-flex items-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full bg-[#0B0F17] text-white text-sm font-semibold hover:bg-slate-800 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full bg-[#B9EF82] text-[#151818] text-sm font-semibold hover:bg-[#a9e46d] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B9EF82]"
                   >
-                    <span>Start a {vertical.title} Project</span>
-                    <span className="w-8 h-8 rounded-full bg-[#B8F135] text-[#080B12] flex items-center justify-center">
+                    <span>Start a project</span>
+                    <span className="w-8 h-8 rounded-full bg-[#151818] text-[#B9EF82] flex items-center justify-center">
                       <ArrowRight className="w-4 h-4" />
                     </span>
                   </button>
@@ -105,43 +113,57 @@ export default function VerticalDetailPage({
                   <button
                     type="button"
                     onClick={() => onNavigate({ type: 'company', id: 'contact' })}
-                    className="px-6 py-3 rounded-full border border-slate-900/15 bg-white text-sm font-semibold text-[#0B0F17] hover:bg-slate-50 transition-colors cursor-pointer"
+                    className="px-6 py-3 rounded-full border border-white/15 bg-white/[0.04] text-sm font-semibold text-white hover:border-white/30 hover:bg-white/[0.08] transition-colors cursor-pointer"
                   >
-                    Talk to Practice Lead
+                    Talk to the practice lead
                   </button>
                 </div>
               </div>
 
-              <div className="vp-reveal pt-6 border-t border-slate-900/10 flex items-baseline justify-between gap-6">
+              <div className="vp-reveal pt-6 border-t border-white/10 grid grid-cols-3 gap-5">
                 <div>
-                  <div className="text-3xl font-bold text-[#0B0F17] tabular-nums">
+                  <div className="text-3xl font-bold text-white tabular-nums">
                     {vertical.metricValue}
                   </div>
-                  <div className="text-xs text-slate-300 mt-1">{vertical.metricLabel}</div>
+                  <div className="text-xs text-white/50 mt-1 leading-snug">
+                    {vertical.metricLabel}
+                  </div>
                 </div>
-                <div className="text-right">
-                  <div className="font-mono text-xs text-slate-500">Deliverables</div>
-                  <div className="text-sm font-semibold text-[#0B0F17] mt-0.5 tabular-nums">
-                    {vertical.deliverables.length} Core Tracks
+                <div>
+                  <div className="text-3xl font-bold text-white tabular-nums">
+                    {String(groupCount).padStart(2, '0')}
+                  </div>
+                  <div className="text-xs text-white/50 mt-1 leading-snug">
+                    Core service areas
+                  </div>
+                </div>
+                <div>
+                  <div className="text-3xl font-bold text-white tabular-nums">
+                    {vertical.groups.reduce((total, group) => total + group.items.length, 0)}
+                  </div>
+                  <div className="text-xs text-white/50 mt-1 leading-snug">
+                    Specialist tracks
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="lg:col-span-6">
-              <div className="vp-reveal relative h-full min-h-[360px] rounded-2xl overflow-hidden border border-slate-900/10 bg-[#080B12]">
+              <div className="vp-reveal relative h-full min-h-[360px] rounded-2xl overflow-hidden border border-white/10 bg-[#101312]">
                 <img
                   src={vertical.image}
                   alt={vertical.imageAlt}
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover opacity-90"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#080B12]/80 via-transparent to-transparent" />
-                <div className="absolute bottom-6 left-6 right-6 flex flex-wrap gap-2 text-xs text-slate-200 font-mono">
-                  {vertical.stack.map((tech, idx) => (
-                    <span key={tech}>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#151818] via-[#151818]/35 to-transparent" />
+                <div className="absolute bottom-6 left-6 right-6 flex flex-wrap gap-2 text-xs text-white/70 font-mono">
+                  {vertical.stack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="rounded-full border border-white/15 bg-[#151818]/60 px-2.5 py-1 backdrop-blur-sm"
+                    >
                       {tech}
-                      {idx < vertical.stack.length - 1 ? ' ·' : ''}
                     </span>
                   ))}
                 </div>
@@ -151,125 +173,124 @@ export default function VerticalDetailPage({
         </div>
       </section>
 
-      {/* Capabilities & Modules */}
-      <section className="py-20 md:py-24 border-b border-slate-900/10">
+      {/* Service Architecture */}
+      <section className="py-20 md:py-24 border-b border-white/10">
         <div className="max-w-[1280px] mx-auto px-6 md:px-10">
-          <div className="max-w-2xl mb-12">
-            <p className="text-xs font-medium tracking-[0.14em] text-slate-500 uppercase mb-2">
-              Service Architecture
-            </p>
-            <h2 className="text-3xl font-bold tracking-tight text-[#0B0F17]">
-              What we build &amp; deliver in {vertical.title}
-            </h2>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end pb-8 border-b border-white/10 mb-2">
+            <div className="lg:col-span-7">
+              <p className="text-xs font-medium tracking-[0.16em] text-[#B9EF82] uppercase mb-2">
+                Service Architecture
+              </p>
+              <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-white">
+                What we build &amp; deliver in{' '}
+                <span className="text-[#B9EF82]">{vertical.shortTitle}</span>
+              </h2>
+            </div>
+            <div className="lg:col-span-5">
+              <p className="text-sm text-white/55 leading-relaxed">
+                Every engagement is scoped from these tracks, then sequenced around your
+                launch window, team, and operating constraints.
+              </p>
+            </div>
           </div>
 
-          <div
-            className={`vp-modules-grid grid grid-cols-1 md:grid-cols-2 gap-6 ${
-              vertical.modules.length > 4 ? 'lg:grid-cols-6' : ''
-            }`}
-          >
-            {vertical.modules.map((mod, idx) => {
-              const total = vertical.modules.length;
-              const isMultiRow = total > 4;
-              const remainder = total % 3;
-              const isTrailingSingle = isMultiRow && remainder === 1 && idx === total - 1;
-              const isTrailingPair = isMultiRow && remainder === 2 && idx >= total - 2;
-
-              const spanClass = !isMultiRow
-                ? ''
-                : isTrailingSingle
-                  ? 'md:col-span-2 lg:col-span-6 lg:flex-row lg:items-center'
-                  : isTrailingPair
-                    ? 'lg:col-span-3'
-                    : 'lg:col-span-2';
-
-              return (
-                <div
-                  key={mod.index}
-                  className={`vp-module p-7 rounded-2xl bg-white border border-slate-900/8 flex flex-col justify-between gap-6 ${spanClass}`}
-                >
-                  <div className={isTrailingSingle ? 'lg:max-w-2xl' : ''}>
-                    <div className="flex items-center justify-between gap-4 mb-3">
-                      <span className="font-mono text-xs text-[#529d44] tabular-nums">
-                        {mod.index}
-                      </span>
-                      <span className="font-mono text-xs text-slate-500">{mod.spec}</span>
-                    </div>
-                    <h3 className="text-xl font-bold text-[#0B0F17] mb-2">{mod.title}</h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">
-                      {mod.description}
-                    </p>
-                  </div>
-
-                  <div
-                    className={`flex items-center justify-between gap-6 ${
-                      isTrailingSingle
-                        ? 'pt-4 border-t border-slate-900/10 lg:pt-0 lg:border-t-0 lg:border-l lg:pl-8 lg:shrink-0 lg:flex-col lg:items-end'
-                        : 'pt-4 border-t border-slate-900/10'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-                      <Check className="w-3.5 h-3.5 text-[#529d44]" />
-                      <span>Included in dedicated pod engagements</span>
+          <div className="vp-rows">
+            {vertical.groups.map((group, idx) => (
+              <div
+                key={group.id}
+                className="vp-row group grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 py-8 md:py-9 border-b border-white/10"
+              >
+                <div className="lg:col-span-3">
+                  <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs text-[#B9EF82] tabular-nums">
+                      {String.fromCharCode(65 + idx)}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => onOpenBooking(`${vertical.title} — ${mod.title}`)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B0F17] hover:text-[#529d44] cursor-pointer whitespace-nowrap"
-                    >
-                      <span>Scope this</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </button>
+                    <h3 className="text-lg md:text-xl font-semibold tracking-tight text-white transition-colors duration-200 group-hover:text-[#B9EF82]">
+                      {group.label}
+                    </h3>
                   </div>
+                  <p className="mt-2 text-xs md:text-sm text-white/45 leading-relaxed max-w-[260px]">
+                    {group.tagline}
+                  </p>
                 </div>
-              );
-            })}
+
+                <div className="lg:col-span-7">
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2.5">
+                    {group.items.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2.5 text-sm text-white/70"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="mt-[9px] h-px w-3 shrink-0 bg-[#B9EF82]/70"
+                        />
+                        <span className="leading-snug">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="lg:col-span-2 lg:text-right">
+                  <button
+                    type="button"
+                    onClick={() => onOpenBooking(`${vertical.title} — ${group.label}`)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/60 transition-colors hover:text-[#B9EF82] cursor-pointer"
+                  >
+                    <span className="border-b border-transparent pb-0.5 transition-colors group-hover:border-[#B9EF82]/40">
+                      Scope this track
+                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Dark Case Study & Next Vertical Navigation */}
-      <section className="bg-[#080B12] text-white py-20 md:py-24">
+      {/* Outcome & Next Service */}
+      <section className="bg-[#101312] py-20 md:py-24">
         <div className="max-w-[1280px] mx-auto px-6 md:px-10">
-          <div className="rounded-2xl bg-[#EFEFE9] border border-slate-900/8 p-8 md:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="rounded-2xl border border-white/10 bg-[#1B1F1E] p-8 md:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8 space-y-4">
-              <div className="font-mono text-xs text-[#529d44] uppercase tracking-wider">
-                Featured Outcome · {vertical.caseStudy.client}
+              <div className="font-mono text-xs text-[#B9EF82] uppercase tracking-wider">
+                Featured outcome · {vertical.caseStudy.client}
               </div>
-              <h3 className="text-2xl md:text-3xl font-bold tracking-tight text-[#0B0F17]">
+              <h3 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
                 {vertical.caseStudy.solution}
               </h3>
-              <p className="text-sm text-slate-600 leading-relaxed max-w-2xl">
+              <p className="text-sm text-white/55 leading-relaxed max-w-2xl">
                 Challenge: {vertical.caseStudy.challenge}
               </p>
             </div>
 
-            <div className="lg:col-span-4 lg:border-l lg:border-slate-900/10 lg:pl-8">
-              <div className="text-4xl md:text-5xl font-bold text-[#529d44] tabular-nums">
+            <div className="lg:col-span-4 lg:border-l lg:border-white/10 lg:pl-8">
+              <div className="text-4xl md:text-5xl font-bold text-[#B9EF82] tabular-nums">
                 {vertical.caseStudy.resultMetric}
               </div>
-              <div className="text-sm text-slate-600 mt-2">
+              <div className="text-sm text-white/55 mt-2">
                 {vertical.caseStudy.resultLabel}
               </div>
             </div>
           </div>
 
-          <div className="mt-12 pt-8 border-t border-slate-900/10 flex flex-wrap items-center justify-between gap-4">
+          <div className="mt-12 pt-8 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
             <button
               type="button"
               onClick={() => onNavigate({ type: 'home' })}
-              className="inline-flex items-center gap-2 text-sm text-slate-300 hover:text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 text-sm text-white/55 hover:text-white transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Back to Overview</span>
+              <span>Back to overview</span>
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate({ type: 'vertical', id: nextVertical.id })}
-              className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-[#B8F135] text-[#080B12] text-sm font-semibold hover:bg-[#a8e223] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-[#B9EF82] text-[#151818] text-sm font-semibold hover:bg-[#a9e46d] transition-colors cursor-pointer"
             >
-              <span>Next Vertical: {nextVertical.title}</span>
+              <span>Next service: {nextVertical.shortTitle}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

@@ -17,8 +17,15 @@ import {
   X,
 } from 'lucide-react';
 import acticosLogo from '../assets/images/acticos-logo.png';
+import LiveActivityFeed from './LiveActivityFeed';
 import { HERO_STUDIO_IMAGE, VERTICALS } from '../data/acticosData';
-import { deleteApi, getApi, postApi, putApi } from '../utils/api';
+import {
+  deleteApi,
+  getApi,
+  postApi,
+  putApi,
+  uploadImageToStorage,
+} from '../utils/api';
 
 type AdminTab = 'overview' | 'submissions' | 'team' | 'services' | 'images' | 'seo';
 type SubmissionFilter = 'all' | 'bookings' | 'contacts' | 'careers';
@@ -78,6 +85,7 @@ interface ServiceRow {
   metricLabel: string;
   ctaLabel: string;
   deliverablesJson?: string;
+  deliverablesText?: string;
   image?: string;
 }
 
@@ -182,10 +190,10 @@ export default function AdminPanel() {
   });
 
   // Services state (Existing + Add New)
-  const [selectedServiceSlug, setSelectedServiceSlug] = useState('development');
+  const [selectedServiceSlug, setSelectedServiceSlug] = useState('digital-marketing');
   const [addingNewService, setAddingNewService] = useState(false);
   const [serviceForm, setServiceForm] = useState<ServiceRow>({
-    slug: 'development',
+    slug: 'digital-marketing',
     indexLabel: '01',
     title: '',
     tagline: '',
@@ -248,6 +256,7 @@ export default function AdminPanel() {
         metricLabel: v.metricLabel,
         ctaLabel: v.ctaLabel,
         image: v.image,
+        deliverablesJson: JSON.stringify(v.deliverables),
       });
     });
     (data?.services || []).forEach((s) => {
@@ -260,7 +269,14 @@ export default function AdminPanel() {
     if (addingNewService) return;
     const match = allServices.find((s) => s.slug === selectedServiceSlug) ?? allServices[0];
     if (match) {
-      setServiceForm(match);
+      let tracks: string[] = [];
+      try {
+        const parsed = match.deliverablesJson ? JSON.parse(match.deliverablesJson) : [];
+        tracks = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        tracks = [];
+      }
+      setServiceForm({ ...match, deliverablesText: tracks.join('\n') });
     }
   }, [selectedServiceSlug, data?.services, addingNewService]);
 
@@ -574,6 +590,8 @@ export default function AdminPanel() {
                     </button>
                   ))}
                 </div>
+
+                {token && <LiveActivityFeed token={token} />}
               </div>
             )}
 
@@ -843,19 +861,25 @@ export default function AdminPanel() {
                       <input
                         type="file"
                         accept="image/*"
-                        onChange={(e) => {
+                        onChange={async (e) => {
                           const file = e.target.files?.[0];
                           if (!file) return;
-                          const reader = new FileReader();
-                          reader.onload = () => {
-                            if (typeof reader.result === 'string') {
-                              setTeamForm((prev) => ({
-                                ...prev,
-                                photo: reader.result as string,
-                              }));
-                            }
-                          };
-                          reader.readAsDataURL(file);
+                          try {
+                            if (!token) throw new Error('Admin session required.');
+                            const url = await uploadImageToStorage(file, token);
+                            setTeamForm((prev) => ({ ...prev, photo: url }));
+                          } catch {
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                              if (typeof reader.result === 'string') {
+                                setTeamForm((prev) => ({
+                                  ...prev,
+                                  photo: reader.result as string,
+                                }));
+                              }
+                            };
+                            reader.readAsDataURL(file);
+                          }
                         }}
                         className="text-xs text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#0B0F17] file:text-white hover:file:bg-slate-800 cursor-pointer"
                       />
@@ -1019,6 +1043,10 @@ export default function AdminPanel() {
                         metricLabel: serviceForm.metricLabel,
                         ctaLabel: serviceForm.ctaLabel,
                         image: serviceForm.image || '',
+                        deliverables: (serviceForm.deliverablesText || '')
+                          .split('\n')
+                          .map((line) => line.trim())
+                          .filter(Boolean),
                       },
                       token
                     );
@@ -1104,6 +1132,24 @@ export default function AdminPanel() {
                       onChange={(e) =>
                         setServiceForm({ ...serviceForm, description: e.target.value })
                       }
+                      className="w-full px-3.5 py-2 rounded-lg bg-[#F7F7F4] border border-slate-900/12 text-sm resize-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Tracks shown on the service page (one per line)
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={serviceForm.deliverablesText || ''}
+                      onChange={(e) =>
+                        setServiceForm({
+                          ...serviceForm,
+                          deliverablesText: e.target.value,
+                        })
+                      }
+                      placeholder={'Corporate Website\nE-commerce Website\nWebsite Redesign'}
                       className="w-full px-3.5 py-2 rounded-lg bg-[#F7F7F4] border border-slate-900/12 text-sm resize-none"
                     />
                   </div>
@@ -1233,20 +1279,30 @@ export default function AdminPanel() {
                     <input
                       type="file"
                       accept="image/*"
-                      onChange={(e) => {
+                      onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (!file) return;
-                        const reader = new FileReader();
-                        reader.onload = () => {
-                          if (typeof reader.result === 'string') {
-                            setImageForm((prev) => ({
-                              ...prev,
-                              imageUrl: reader.result as string,
-                              title: prev.title || file.name,
-                            }));
-                          }
-                        };
-                        reader.readAsDataURL(file);
+                        try {
+                          if (!token) throw new Error('Admin session required.');
+                          const url = await uploadImageToStorage(file, token);
+                          setImageForm((prev) => ({
+                            ...prev,
+                            imageUrl: url,
+                            title: prev.title || file.name,
+                          }));
+                        } catch {
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            if (typeof reader.result === 'string') {
+                              setImageForm((prev) => ({
+                                ...prev,
+                                imageUrl: reader.result as string,
+                                title: prev.title || file.name,
+                              }));
+                            }
+                          };
+                          reader.readAsDataURL(file);
+                        }
                       }}
                       className="text-xs text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-[#0B0F17] file:text-white hover:file:bg-slate-800 cursor-pointer"
                     />

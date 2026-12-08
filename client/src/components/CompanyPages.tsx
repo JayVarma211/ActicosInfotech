@@ -11,8 +11,9 @@ import {
   Phone,
   ShieldCheck,
 } from 'lucide-react';
-import { HERO_STUDIO_IMAGE, JOB_ROLES, NEWS_ARTICLES, PageRoute, PLATFORM_MODULES, TEAM_MEMBERS, VERTICALS } from '../data/acticosData';
-import { getApi, postApi } from '../utils/api';
+import { JOB_ROLES, NEWS_ARTICLES, PageRoute, PLATFORM_MODULES } from '../data/acticosData';
+import { useCms } from '../cms/CmsProvider';
+import { postApi } from '../utils/api';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -89,49 +90,7 @@ export default function CompanyPages({
   const [contactError, setContactError] = useState<string | null>(null);
   const [contactSubmitting, setContactSubmitting] = useState(false);
   const [contactSent, setContactSent] = useState(false);
-  const [heroStudioImg, setHeroStudioImg] = useState(HERO_STUDIO_IMAGE);
-  const [cmsTeam, setCmsTeam] = useState(TEAM_MEMBERS);
-
-  useEffect(() => {
-    getApi<{
-      team?: Array<{
-        name: string;
-        role: string;
-        department: string;
-        bio: string;
-        photo?: string;
-      }>;
-      images?: Array<{ slotKey: string; imageUrl: string }>;
-    }>('/public/cms')
-      .then((res) => {
-        const dbImages = res.data?.images || [];
-        const heroMatch = dbImages.find((i) => i.slotKey === 'hero-studio');
-        if (heroMatch?.imageUrl) setHeroStudioImg(heroMatch.imageUrl);
-
-        const dbTeam = res.data?.team || [];
-        const source = dbTeam.length > 0 ? dbTeam : TEAM_MEMBERS;
-        setCmsTeam(
-          source.map((m) => {
-            const slot = `team-${m.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-            const imgMatch = dbImages.find((i) => i.slotKey === slot);
-            return {
-              name: m.name,
-              role: m.role,
-              department: m.department as typeof TEAM_MEMBERS[number]['department'],
-              bio: m.bio,
-              photo: imgMatch?.imageUrl || m.photo || '',
-              initials: m.name
-                .split(' ')
-                .map((p) => p[0])
-                .join('')
-                .slice(0, 2)
-                .toUpperCase(),
-            };
-          })
-        );
-      })
-      .catch(() => {});
-  }, []);
+  const { services, team: cmsTeam, heroImage: heroStudioImg } = useCms();
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -227,7 +186,7 @@ export default function CompanyPages({
                   and growth marketing.
                 </p>
                 <p className="cp-reveal text-base text-slate-600 leading-relaxed mb-8">
-                  Instead of managing four disconnected agencies with conflicting
+                  Instead of managing six disconnected agencies with conflicting
                   timelines, our clients partner with one multidisciplinary studio in
                   Mumbai accountable for both the craft and the commercial outcome.
                 </p>
@@ -284,7 +243,7 @@ export default function CompanyPages({
                 <div className="font-mono text-xs text-[#529d44] mb-3">03 · Footprint</div>
                 <h2 className="text-xl font-bold mb-2">Mumbai HQ, Global Delivery</h2>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Headquartered in Andheri West, Mumbai with specialized pods delivering
+                  Headquartered in Kandivali West, Mumbai with specialized pods delivering
                   software, communication APIs, and growth campaigns globally.
                 </p>
               </div>
@@ -322,13 +281,13 @@ export default function CompanyPages({
               <div className="pt-12 grid grid-cols-2 lg:grid-cols-4 gap-8">
                 <div>
                   <div className="text-3xl md:text-4xl font-bold text-white tabular-nums">
-                    04
+                    06
                   </div>
                   <div className="text-sm text-white font-medium mt-1">
-                    Integrated Verticals
+                    Service Verticals
                   </div>
                   <div className="text-xs text-slate-500 mt-1">
-                    Tech, Creative, Media, and Events
+                    Marketing, Creative, CRM, Software, Cloud, and Media
                   </div>
                 </div>
                 <div>
@@ -344,7 +303,7 @@ export default function CompanyPages({
                 </div>
                 <div>
                   <div className="text-3xl md:text-4xl font-bold text-white tabular-nums">
-                    16
+                    12
                   </div>
                   <div className="text-sm text-white font-medium mt-1">
                     In-House Specialists
@@ -368,7 +327,7 @@ export default function CompanyPages({
             </div>
           </div>
 
-          {/* Interactive Four-Vertical Architecture Explorer */}
+          {/* Interactive Six-Service Architecture Explorer */}
           <div className="max-w-[1280px] mx-auto px-6 md:px-10 py-20 md:py-24 border-b border-slate-900/10">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
               <div>
@@ -376,7 +335,7 @@ export default function CompanyPages({
                   How Everything Fits Together
                 </p>
                 <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-[#0B0F17]">
-                  Four practices working inside one unified{' '}
+                  Six practices working inside one unified{' '}
                   <span className="font-editorial-italic text-[#529d44] font-medium">
                     model.
                   </span>
@@ -390,7 +349,7 @@ export default function CompanyPages({
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
               <div className="lg:col-span-5 space-y-3">
-                {VERTICALS.map((vert, idx) => {
+                {services.map((vert, idx) => {
                   const selected = idx === aboutVerticalIdx;
                   return (
                     <button
@@ -420,7 +379,7 @@ export default function CompanyPages({
 
               <div className="lg:col-span-7">
                 {(() => {
-                  const active = VERTICALS[aboutVerticalIdx] ?? VERTICALS[0];
+                  const active = services[aboutVerticalIdx] ?? services[0];
                   return (
                     <div className="h-full rounded-2xl bg-[#EFEFE9] border border-slate-900/8/10 overflow-hidden flex flex-col justify-between">
                       <div className="grid grid-cols-1 sm:grid-cols-12">
@@ -588,7 +547,7 @@ export default function CompanyPages({
                     onClick={() => onNavigate({ type: 'company', id: 'team' })}
                     className="text-sm font-semibold text-[#529d44] hover:underline cursor-pointer"
                   >
-                    Meet all 16 specialists →
+                    Meet all 12 specialists →
                   </button>
                   <button
                     type="button"
@@ -786,7 +745,7 @@ export default function CompanyPages({
                 <div className="cp-reveal grid grid-cols-3 gap-6 pt-5 border-t border-white/15">
                   <div>
                     <div className="text-2xl md:text-3xl font-bold text-white tabular-nums">
-                      16
+                      12
                     </div>
                     <div className="text-xs text-slate-500 mt-0.5">Specialists</div>
                   </div>
@@ -879,17 +838,9 @@ export default function CompanyPages({
                       </div>
                     </div>
 
-                    {/* Photographed Members Grid (All 3:4 Editorial Portraits) */}
+                    {/* Photographed Members Grid (uniform card sizing across practices) */}
                     {photographed.length > 0 && (
-                      <div
-                        className={`grid gap-6 ${
-                          photographed.length === 1
-                            ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-                            : photographed.length === 2
-                              ? 'grid-cols-1 sm:grid-cols-2'
-                              : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
-                        }`}
-                      >
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                         {photographed.map((member) => (
                           <article
                             key={member.name}
@@ -1218,19 +1169,39 @@ export default function CompanyPages({
               <div className="cp-reveal space-y-4 pt-6 border-t border-slate-900/10 text-sm">
                 <div className="flex items-center gap-3 text-[#0B0F17]">
                   <Mail className="w-4 h-4 text-[#529d44]" />
-                  <a href="mailto:hello@acticosinfotech.com" className="hover:underline">
-                    hello@acticosinfotech.com
+                  <a href="mailto:acticosinfotech@gmail.com" className="hover:underline">
+                    acticosinfotech@gmail.com
                   </a>
                 </div>
                 <div className="flex items-center gap-3 text-[#0B0F17] tabular-nums">
                   <Phone className="w-4 h-4 text-[#529d44]" />
-                  <a href="tel:+912248903120" className="hover:underline">
-                    +91 22 4890 3120
+                  <a href="tel:+919930344130" className="hover:underline">
+                    +91 99303 44130
                   </a>
                 </div>
                 <div className="flex items-start gap-3 text-slate-600">
                   <MapPin className="w-4 h-4 text-[#529d44] mt-0.5 shrink-0" />
-                  <span>Andheri West, Mumbai, Maharashtra, India</span>
+                  <div className="space-y-2 leading-relaxed">
+                    <div>
+                      <span className="text-[#0B0F17] font-medium">Registered Address</span> –{' '}
+                      B-202, Raj heights, MG Road, Vora Colony, Kandivali West,
+                      Mumbai-400067, Maharashtra, India
+                    </div>
+                    <div>
+                      <span className="text-[#0B0F17] font-medium">
+                        Broadcasting &amp; Sports Operations Office
+                      </span>{' '}
+                      – 410, Sanjar Enclave, Opp PVR Milap Theatre, Kandivali West,
+                      Mumbai-400067, Maharashtra, India
+                    </div>
+                    <div>
+                      <span className="text-[#0B0F17] font-medium">
+                        Event Marketing &amp; Experience Centre
+                      </span>{' '}
+                      – Gokuldas Khimji Bunglow, 1st Floor, Opp Lata Hotel, Jethava Nagar,
+                      Kandivali West, Mumbai-400067, Maharashtra, India
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

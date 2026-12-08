@@ -31,10 +31,12 @@ interface BookDemoPageProps {
 const DEMO_TRACKS = [
   'Platform & Unified Inbox',
   'Supportix / VoiceX / FileGPT',
-  'Development & Tech',
-  'Design & Creative',
-  'Marketing & Media',
-  'Event Management',
+  'Digital Marketing & Growth',
+  'Social Media & Creative Studio',
+  'CRM, ERP & Business Automation',
+  'Software, Website & App Development',
+  'AI, Cloud & Emerging Technologies',
+  'Media Production & Broadcasting',
 ];
 
 const DEMO_DAYS = [
@@ -275,19 +277,39 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
               <div className="p-5 space-y-2.5 text-xs text-slate-300">
                 <div className="flex items-center gap-2.5">
                   <Mail className="w-3.5 h-3.5 text-white shrink-0" />
-                  <a href="mailto:hello@acticosinfotech.com" className="hover:text-white">
-                    hello@acticosinfotech.com
+                  <a href="mailto:acticosinfotech@gmail.com" className="hover:text-white">
+                    acticosinfotech@gmail.com
                   </a>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <Phone className="w-3.5 h-3.5 text-white shrink-0" />
-                  <a href="tel:+912248903120" className="hover:text-white tabular-nums">
-                    +91 22 4890 3120
+                  <a href="tel:+919930344130" className="hover:text-white tabular-nums">
+                    +91 99303 44130
                   </a>
                 </div>
-                <div className="flex items-center gap-2.5">
-                  <MapPin className="w-3.5 h-3.5 text-white shrink-0" />
-                  <span>Andheri West, Mumbai, Maharashtra, India</span>
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="w-3.5 h-3.5 text-white shrink-0 mt-0.5" />
+                  <div className="space-y-1.5 leading-relaxed">
+                    <div>
+                      <span className="text-white font-medium">Registered Address</span> –{' '}
+                      B-202, Raj heights, MG Road, Vora Colony, Kandivali West,
+                      Mumbai-400067, Maharashtra
+                    </div>
+                    <div>
+                      <span className="text-white font-medium">
+                        Broadcasting &amp; Sports Operations Office
+                      </span>{' '}
+                      – 410, Sanjar Enclave, Opp PVR Milap Theatre, Kandivali West,
+                      Mumbai-400067, Maharashtra
+                    </div>
+                    <div>
+                      <span className="text-white font-medium">
+                        Event Marketing &amp; Experience Centre
+                      </span>{' '}
+                      – Gokuldas Khimji Bunglow, 1st Floor, Opp Lata Hotel, Jethava Nagar,
+                      Kandivali West, Mumbai-400067, Maharashtra
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -729,10 +751,10 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
             <p className="text-sm text-slate-600 leading-relaxed">
               Need immediate answers for procurement or technical security review? Email{' '}
               <a
-                href="mailto:hello@acticosinfotech.com"
+                href="mailto:acticosinfotech@gmail.com"
                 className="text-[#529d44] font-semibold hover:underline"
               >
-                hello@acticosinfotech.com
+                acticosinfotech@gmail.com
               </a>
               .
             </p>

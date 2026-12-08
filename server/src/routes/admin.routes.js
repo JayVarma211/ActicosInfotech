@@ -9,6 +9,8 @@ router.post('/login', AdminController.login);
 router.use(requireAdminAuth);
 
 router.get('/overview', AdminController.overview);
+router.get('/realtime/live-activity', AdminController.liveActivity);
+router.post('/uploads', AdminController.uploadImage);
 
 router.delete('/bookings/:id', AdminController.deleteBooking);
 router.delete('/contacts/:id', AdminController.deleteContact);

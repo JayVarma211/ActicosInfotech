@@ -122,7 +122,7 @@ export const MailService = {
         subtitle: `${booking.focusArea}${booking.preferredDate ? ` · ${booking.preferredDate}` : ''}${booking.preferredTime ? ` · ${booking.preferredTime}` : ''}`,
         intro: `Hi ${booking.fullName}, thank you for booking a session with Acticos Infotech LLP. Our solutions desk has received your request and will send a calendar invite shortly.`,
         rows,
-        footerNote: 'Need to update your slot? Reply directly to this email or write to hello@acticosinfotech.com.',
+        footerNote: 'Need to update your slot? Reply directly to this email or write to acticosinfotech@gmail.com.',
       }),
       userText: `Hi ${booking.fullName},\n\nThank you for booking a demo with Acticos Infotech LLP.\n\n${plainDetails}\n\nOur solutions desk will send your calendar invite shortly.\n`,
       ownerSubject: `[New Demo Booking] ${booking.fullName} — ${booking.focusArea}`,

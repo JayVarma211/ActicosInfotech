@@ -39,6 +39,45 @@ npm run build      # production build to client/dist
 npm run preview    # preview the build locally
 ```
 
+## Neon backend (database, realtime, storage)
+
+The API in `server/` runs on Neon Lakebase Postgres. Realtime and Object Storage are provisioned on the same branch from `neon.ts`.
+
+### One-time setup
+
+```bash
+npm install --global neon@latest
+neon init -y --project-id <project-id> --branch production --services postgres,object-storage,realtime
+neon deploy --update-existing
+```
+
+`neon deploy` applies `neon.ts` (Realtime origins, `uploads` bucket) and writes `.env.local` at the repo root. The server loads `server/.env` first and then the root `.env.local`, so no secrets belong in source.
+
+Server env: `DATABASE_URL`, `NEON_REALTIME_URL`, `NEON_REALTIME_SECRET`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`. The browser receives only `VITE_NEON_REALTIME_URL` from `client/.env.local`.
+
+### What is wired
+
+- `server/src/config/db.js` — pg pool, schema bootstrap, all CMS/submission tables plus `live_activity`
+- `server/src/realtime.js` — seals the `live_activity` query with `NEON_REALTIME_SECRET`, plus the public `cms_revision` signal
+- `GET /api/admin/realtime/live-activity` — returns the sealed query to an authenticated admin
+- `GET /api/public/live/cms` — public sealed query for CMS revisions
+- `client/src/components/LiveActivityFeed.tsx` — `useLiveQuery` subscription on Admin → Overview
+- `client/src/cms/CmsProvider.tsx` — loads the public CMS, subscribes to `cms_revision`, and refreshes services, team, images, and SEO live after any admin edit
+- `POST /api/admin/uploads` + `GET /api/media/*` — Neon Object Storage upload and serving; the admin image and team-photo pickers use it
+- `GET /api/health` — reports `database`, `realtime`, and `objectStorage` status
+
+### Verify
+
+```bash
+cd server
+npm run smoke:realtime   # subscribes, inserts a contact, prints the row received live
+npm run smoke:storage    # uploads a 1x1 PNG and downloads it back
+npm run db:inspect       # tables and row counts
+cd ../client && npm run build
+```
+
+The smoke tests need the API running (`cd server && npm run dev`).
+
 ## Deploy to Cloudflare
 
 The site is deployed as a Cloudflare Worker with static assets (no server process needed). `client/wrangler.jsonc` points at `./dist`, uses `single-page-application` not-found handling so deep links such as `/team` or `/services/design-creative` resolve to `index.html`, and declares the custom domains. `client/worker.mjs` runs before the assets and 301-redirects `www.` and `http://` requests to `https://acticosinfotech.com`.

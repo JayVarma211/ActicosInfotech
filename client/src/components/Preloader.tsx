@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import acticosLogo from '../assets/images/acticos-logo.png';
+import acticosLogo from '../assets/images/acticos-logo-light.png';
 
 interface PreloaderProps {
   onComplete?: () => void;
@@ -45,7 +45,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, y: -12 }}
           transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[100] bg-[#F7F7F4] flex flex-col items-center justify-center px-6 select-none"
+          className="fixed inset-0 z-[100] bg-[#151818] flex flex-col items-center justify-center px-6 select-none"
           aria-label="Loading Acticos Infotech"
           role="status"
         >
@@ -58,20 +58,20 @@ export default function Preloader({ onComplete }: PreloaderProps) {
             <img
               src={acticosLogo}
               alt="Acticos Infotech LLP"
-              className="w-48 sm:w-60 h-auto object-contain mb-8"
+              className="w-52 sm:w-64 h-auto object-contain mb-8"
             />
 
             <div className="w-full space-y-2.5">
-              <div className="h-[3px] w-full rounded-full bg-slate-900/10 overflow-hidden">
+              <div className="h-[3px] w-full rounded-full bg-white/10 overflow-hidden">
                 <motion.div
-                  className="h-full rounded-full bg-gradient-to-r from-[#0B0F17] via-[#1D4ED8] to-[#B8F135]"
+                  className="h-full rounded-full bg-gradient-to-r from-[#B9EF82] via-[#B9EF82] to-white"
                   style={{ width: `${progress}%` }}
                 />
               </div>
 
-              <div className="flex items-center justify-between font-mono text-[11px] tracking-[0.12em] uppercase text-slate-500">
+              <div className="flex items-center justify-between font-mono text-[11px] tracking-[0.12em] uppercase text-white/40">
                 <span>Initializing</span>
-                <span className="tabular-nums font-semibold text-[#0B0F17]">
+                <span className="tabular-nums font-semibold text-white">
                   {progress}%
                 </span>
               </div>
