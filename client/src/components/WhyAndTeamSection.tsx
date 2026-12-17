@@ -7,7 +7,7 @@ import { useCms } from '../cms/CmsProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const DEPARTMENTS = ['All', 'Management', 'Development', 'Creative', 'Marketing', 'Digital'] as const;
+const DEPARTMENTS = ['All', 'Management', 'Development', 'Digital and Creatives', 'Marketing'] as const;
 
 export default function WhyAndTeamSection() {
   const sectionRef = useRef<HTMLElement>(null);

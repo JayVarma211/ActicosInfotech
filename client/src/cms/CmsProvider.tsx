@@ -204,8 +204,21 @@ function mergeServices(rows: CmsServiceRow[]): VerticalItem[] {
   );
 }
 
+function normalizeTeamDepartment(department: string): TeamMember['department'] {
+  if (department === 'Creative' || department === 'Digital') {
+    return 'Digital and Creatives';
+  }
+  return department as TeamMember['department'];
+}
+
 function mergeTeam(rows: CmsTeamRow[], images: CmsImageRow[]): TeamMember[] {
-  const source = rows.length ? rows : TEAM_MEMBERS;
+  // Keep CMS edits authoritative, while ensuring bundled team additions appear
+  // even when an older database snapshot only contains the original roster.
+  const rowNames = new Set(rows.map((row) => row.name.trim().toLowerCase()));
+  const bundledOnly = TEAM_MEMBERS.filter(
+    (member) => !rowNames.has(member.name.trim().toLowerCase())
+  );
+  const source = rows.length ? [...rows, ...bundledOnly] : TEAM_MEMBERS;
   const photoBySlot = new Map(images.map((image) => [image.slotKey, image.imageUrl]));
 
   return source.map((member) => {
@@ -213,7 +226,7 @@ function mergeTeam(rows: CmsTeamRow[], images: CmsImageRow[]): TeamMember[] {
     return {
       name: member.name,
       role: member.role,
-      department: member.department as TeamMember['department'],
+      department: normalizeTeamDepartment(member.department),
       bio: member.bio,
       photo:
         photoBySlot.get(slot) ||

@@ -863,9 +863,8 @@ export default function AdminPanel() {
                     >
                       <option value="Management">Management</option>
                       <option value="Development">Development</option>
-                      <option value="Creative">Creative</option>
+                      <option value="Digital and Creatives">Digital and Creatives</option>
                       <option value="Marketing">Marketing</option>
-                      <option value="Digital">Digital</option>
                     </select>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">

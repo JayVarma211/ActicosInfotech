@@ -28,33 +28,23 @@ interface CompanyPagesProps {
 
 const TEAM_GROUPS: {
   index: string;
-  department: 'Management' | 'Development' | 'Creative' | 'Marketing' | 'Digital';
-  subtitle: string;
+  department: 'Management' | 'Development' | 'Digital and Creatives' | 'Marketing';
 }[] = [
   {
     index: '01',
     department: 'Management',
-    subtitle: 'Direction, planning, and accountability across the business.',
   },
   {
     index: '02',
     department: 'Development',
-    subtitle: 'Engineering, web, mobile, and product delivery.',
   },
   {
     index: '03',
-    department: 'Creative',
-    subtitle: 'Brand identity, product interfaces, and motion design.',
+    department: 'Digital and Creatives',
   },
   {
     index: '04',
     department: 'Marketing',
-    subtitle: 'Brand, campaigns, content, and growth.',
-  },
-  {
-    index: '05',
-    department: 'Digital',
-    subtitle: 'Digital products, performance, and online experiences.',
   },
 ];
 
@@ -553,7 +543,7 @@ export default function CompanyPages({
                     onClick={() => onNavigate({ type: 'company', id: 'team' })}
                     className="text-sm font-semibold text-[#B9EF82] hover:underline cursor-pointer"
                   >
-                    Meet all 12 specialists →
+                    Meet all {cmsTeam.length} specialists →
                   </button>
                   <button
                     type="button"
@@ -751,7 +741,7 @@ export default function CompanyPages({
                 <div className="cp-reveal grid grid-cols-3 gap-6 pt-5 border-t border-white/15">
                   <div>
                     <div className="text-2xl md:text-3xl font-bold text-white tabular-nums">
-                      12
+                      {cmsTeam.length}
                     </div>
                     <div className="text-xs text-white/45 mt-0.5">Specialists</div>
                   </div>
@@ -781,9 +771,8 @@ export default function CompanyPages({
                     'All',
                     'Management',
                     'Development',
-                    'Creative',
+                    'Digital and Creatives',
                     'Marketing',
-                    'Digital',
                   ] as const
                 ).map((tab) => (
                   <button
@@ -811,105 +800,64 @@ export default function CompanyPages({
             </div>
 
             {/* Pure Studio Photography Grid */}
-            <div className="mt-12 space-y-16">
+            <div className="mt-8 space-y-8">
               {TEAM_GROUPS.filter(
                 (grp) => teamFilter === 'All' || grp.department === teamFilter
               ).map((grp) => {
                 const members = cmsTeam.filter(
                   (m) => m.department === grp.department
                 );
-                const photographed = members.filter((m) => Boolean(m.photo));
-                const extended = members.filter((m) => !m.photo);
 
                 return (
-                  <div
-                    key={grp.index}
-                    className="pb-14 border-b border-white/10 last:border-b-0"
-                  >
-                    {/* Practice Header Row */}
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end mb-8">
-                      <div className="lg:col-span-6">
-                        <div className="font-mono text-xs text-[#B9EF82] tabular-nums mb-1.5">
-                          {grp.index} · Practice
-                        </div>
-                        <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
-                          {grp.department}
-                        </h2>
+                  <div key={grp.index}>
+                    {/* Team Group Header */}
+                    <div className="mb-2">
+                      <div className="font-mono text-xs text-[#B9EF82] tabular-nums mb-1.5">
+                        {grp.index}
                       </div>
-                      <div className="lg:col-span-6 lg:text-right flex flex-col lg:items-end justify-end">
-                        <p className="text-sm text-white/60 max-w-md">{grp.subtitle}</p>
-                        <span className="font-mono text-xs text-white/45 mt-1 tabular-nums">
-                          {members.length} Specialists
-                        </span>
-                      </div>
+                      <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
+                        {grp.department}
+                      </h2>
                     </div>
 
-                    {/* Photographed Members Grid (uniform card sizing across practices) */}
-                    {photographed.length > 0 && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                        {photographed.map((member) => (
+                    {/* Team Directory — compact two-column rows for every member */}
+                    {members.length > 0 && (
+                      <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-x-10">
+                        {members.map((member) => (
                           <article
                             key={member.name}
-                            className="cp-reveal group rounded-2xl overflow-hidden bg-[#1B1F1E] border border-white/10 flex flex-col transition-shadow duration-200 hover:shadow-md"
+                            className="cp-reveal group flex items-start gap-4 sm:gap-5 py-5 sm:py-6 border-b border-white/10"
                           >
-                            <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#0F1420]">
-                              <img
-                                src={member.photo}
-                                alt={`${member.name} — ${member.role}`}
-                                referrerPolicy="no-referrer"
-                                className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                              />
-                              <div className="absolute inset-0 bg-gradient-to-t from-[#080B12]/90 via-[#080B12]/20 to-transparent" />
-                              <div className="absolute bottom-4 left-4 right-4 text-white">
-                                <div className="font-mono text-[11px] text-white uppercase tracking-wider mb-0.5">
-                                  {member.role}
-                                </div>
-                                <h3 className="text-xl font-bold tracking-tight">
-                                  {member.name}
-                                </h3>
+                            <div className="shrink-0 rounded-full bg-gradient-to-b from-[#B9EF82]/70 via-white/15 to-white/5 p-[2px] shadow-[0_12px_28px_-16px_rgba(0,0,0,0.95)]">
+                              <div className="h-24 w-24 sm:h-28 sm:w-28 overflow-hidden rounded-full border-[3px] border-[#151818] bg-[#1B1F1E]">
+                                {member.photo ? (
+                                  <img
+                                    src={member.photo}
+                                    alt={`${member.name} — ${member.role}`}
+                                    referrerPolicy="no-referrer"
+                                    loading="lazy"
+                                    className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.05]"
+                                  />
+                                ) : (
+                                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#242B28] to-[#141817] text-2xl font-bold tracking-wide text-[#B9EF82]">
+                                    {member.initials}
+                                  </div>
+                                )}
                               </div>
                             </div>
 
-                            <div className="p-5 flex-1 flex flex-col justify-between gap-3">
-                              <p className="text-xs sm:text-sm text-white/60 leading-relaxed">
-                                {member.bio}
-                              </p>
-                              {member.focus && (
-                                <div className="pt-3 border-t border-white/10 font-mono text-[11px] text-white/45">
-                                  {member.focus}
-                                </div>
-                              )}
-                            </div>
-                          </article>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Clean Typographic Row for Extended Practice Specialists */}
-                    {extended.length > 0 && (
-                      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {extended.map((member) => (
-                          <div
-                            key={member.name}
-                            className="p-6 rounded-2xl bg-[#1B1F1E] border border-white/10 flex items-start justify-between gap-6"
-                          >
-                            <div className="space-y-1.5">
-                              <div className="text-xs font-semibold text-white">
-                                {member.role}
-                              </div>
-                              <h3 className="text-lg font-bold text-white">
+                            <div className="min-w-0 flex-1 pt-0.5">
+                              <h3 className="text-lg sm:text-xl font-bold leading-tight tracking-[-0.01em] text-white">
                                 {member.name}
                               </h3>
-                              <p className="text-sm text-white/60 leading-relaxed">
+                              <div className="mt-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.13em] text-[#B9EF82]">
+                                {member.role}
+                              </div>
+                              <p className="mt-2 text-[13px] text-white/60 leading-[1.6]">
                                 {member.bio}
                               </p>
                             </div>
-                            {member.focus && (
-                              <div className="font-mono text-[11px] text-white/45 text-right shrink-0">
-                                {member.focus}
-                              </div>
-                            )}
-                          </div>
+                          </article>
                         ))}
                       </div>
                     )}
