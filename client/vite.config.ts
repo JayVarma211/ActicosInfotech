@@ -50,10 +50,10 @@ export default defineConfig(() => {
                 '  <head>',
                 '    <meta charset="UTF-8" />',
                 '    <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
-                '    <title>Acticos Infotech LLP — Technology, Creativity &amp; Digital Growth</title>',
-                '    <meta name="description" content="Acticos Infotech LLP brings together software engineering, creative direction, AI-powered communication, and digital growth into one connected partner." />',
-                '    <meta property="og:title" content="Acticos Infotech LLP — Technology, Creativity &amp; Digital Growth" />',
-                '    <meta property="og:description" content="Acticos Infotech LLP brings together software engineering, creative direction, AI-powered communication, and digital growth into one connected partner." />',
+                '    <title>Acticos Infotech — Technology, Creativity &amp; Digital Growth</title>',
+                '    <meta name="description" content="Acticos Infotech brings together software engineering, creative direction, AI-powered communication, and digital growth into one connected partner." />',
+                '    <meta property="og:title" content="Acticos Infotech — Technology, Creativity &amp; Digital Growth" />',
+                '    <meta property="og:description" content="Acticos Infotech brings together software engineering, creative direction, AI-powered communication, and digital growth into one connected partner." />',
                 '    <meta property="og:type" content="website" />',
                 '    <meta name="twitter:card" content="summary_large_image" />',
                 '    <meta name="theme-color" content="#151818" />',
@@ -92,7 +92,7 @@ export default defineConfig(() => {
     server: {
       proxy: {
         '/api': {
-          target: 'http://localhost:5000',
+          target: 'http://localhost:4000',
           changeOrigin: true,
         },
       },

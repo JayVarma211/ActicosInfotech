@@ -1,6 +1,6 @@
 import { env } from '../src/config/env.js';
 
-const API = process.env.API_URL || 'http://localhost:5000/api';
+const API = process.env.API_URL || `http://localhost:${env.port}/api`;
 
 // 1x1 transparent PNG
 const PNG_BASE64 =
@@ -38,7 +38,7 @@ const upload = await api('/admin/uploads', {
 const { key, url } = upload.data;
 console.log('[2] uploaded object to the "uploads" bucket:', key);
 
-const media = await fetch(`http://localhost:5000${url}`);
+const media = await fetch(`http://localhost:${env.port}${url}`);
 const bytes = Buffer.from(await media.arrayBuffer());
 if (!media.ok) throw new Error(`GET ${url} -> ${media.status}`);
 const expected = Buffer.from(PNG_BASE64, 'base64');

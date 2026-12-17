@@ -1,19 +1,29 @@
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const serverRoot = path.resolve(__dirname, '..', '..');
+const moduleDir = (() => {
+  // `import.meta.url` is undefined inside the Cloudflare Workers bundle.
+  try {
+    return path.dirname(fileURLToPath(import.meta.url));
+  } catch {
+    return process.cwd();
+  }
+})();
+const serverRoot = path.resolve(moduleDir, '..', '..');
 const projectRoot = path.resolve(serverRoot, '..');
 
 // Load the server's own env first, then the Neon-managed env at the repo root.
 // dotenv never overwrites an existing value, so server/.env keeps precedence.
+// On Cloudflare Workers these files do not exist; bindings come from the
+// runtime instead, and dotenv silently skips missing files.
 dotenv.config({ path: path.join(serverRoot, '.env') });
 dotenv.config({ path: path.join(projectRoot, '.env.local') });
 dotenv.config({ path: path.join(projectRoot, '.env') });
 
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
-  port: Number(process.env.PORT || 5000),
+  port: Number(process.env.PORT || 4000),
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:3000',
   databaseUrl: process.env.DATABASE_URL?.trim() || '',
   realtimeUrl: process.env.NEON_REALTIME_URL?.trim() || '',
@@ -34,10 +44,10 @@ export const env = {
   },
   mailFrom:
     process.env.MAIL_FROM?.trim() ||
-    'Acticos Infotech LLP <no-reply@acticosinfotech.com>',
+    'Acticos Infotech <no-reply@acticosinfotech.com>',
   ownerEmail: process.env.OWNER_EMAIL?.trim() || 'sales@acticosinfotech.com',
   admin: {
-    email: process.env.ADMIN_EMAIL?.trim() || 'admin@acticosinfotech.com',
+    email: process.env.ADMIN_EMAIL?.trim() || 'infotech@acticos.com',
     password: process.env.ADMIN_PASSWORD?.trim() || 'Acticos@2026',
     secret: process.env.ADMIN_SECRET?.trim() || 'acticos-admin-secret-key-2026',
   },
@@ -48,6 +58,18 @@ export function isSmtpConfigured() {
   return Boolean(smtp.host && smtp.user && smtp.pass);
 }
 
+// Cloudflare Workers inject bindings (such as EMAIL) at request time rather
+// than through process.env. The worker entrypoint hands them to us here.
+let runtimeBindings = null;
+
+export function setRuntimeBindings(bindings) {
+  runtimeBindings = bindings || null;
+}
+
 export function getEmailBinding() {
   return runtimeBindings?.EMAIL || null;
+}
+
+export function getDbBinding() {
+  return runtimeBindings?.DB || null;
 }

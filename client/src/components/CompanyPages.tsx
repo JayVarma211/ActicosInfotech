@@ -165,7 +165,7 @@ export default function CompanyPages({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pb-16 border-b border-white/10">
               <div className="lg:col-span-6">
                 <p className="cp-reveal text-xs font-medium tracking-[0.14em] text-white/45 uppercase mb-3">
-                  About Acticos Infotech LLP
+                  About Acticos Infotech
                 </p>
                 <h1
                   className="cp-reveal font-bold tracking-[-0.03em] leading-[1.06] text-white mb-5"
@@ -177,7 +177,7 @@ export default function CompanyPages({
                   </span>
                 </h1>
                 <p className="cp-reveal text-base text-white/60 leading-relaxed mb-4">
-                  Acticos Infotech LLP was founded to eliminate the costly gap between
+                  Acticos Infotech was founded to eliminate the costly gap between
                   software engineering, brand design, automated customer communication,
                   and growth marketing.
                 </p>
@@ -209,7 +209,7 @@ export default function CompanyPages({
                 <div className="rounded-2xl overflow-hidden border border-white/10 aspect-[16/10]">
                   <img
                     src={heroStudioImg}
-                    alt="Acticos Infotech LLP collaborative workspace"
+                    alt="Acticos Infotech collaborative workspace"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
@@ -638,8 +638,8 @@ export default function CompanyPages({
           <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
             {[
               {
-                code: 'LLP-REG · INDIA',
-                title: 'Acticos Infotech LLP Incorporation',
+                code: 'REG · INDIA',
+                title: 'Acticos Infotech Incorporation',
                 authority: 'Ministry of Corporate Affairs',
                 detail:
                   'Registered Limited Liability Partnership operating with full statutory compliance, GST registration, and audited commercial governance.',
@@ -719,7 +719,7 @@ export default function CompanyPages({
             <div className="relative z-10 max-w-[1280px] mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
               <div className="lg:col-span-7">
                 <p className="cp-reveal font-mono text-xs tracking-[0.16em] text-white uppercase mb-4">
-                  Our Teams · Acticos Infotech LLP
+                  Our Teams · Acticos Infotech
                 </p>
                 <h1
                   className="cp-reveal font-bold tracking-[-0.03em] leading-[1.04] text-white"

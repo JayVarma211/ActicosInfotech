@@ -153,18 +153,18 @@ export default function Navbar({
             navigateTo({ type: 'home' });
           }}
           className={`shrink-0 flex items-center rounded-md ${shell.focus} focus-visible:outline-2 focus-visible:outline-offset-4`}
-          aria-label="Acticos Infotech LLP home"
+          aria-label="Acticos Infotech home"
         >
           {dark ? (
             <img
               src={acticosLogoLight}
-              alt="Acticos Infotech LLP"
+              alt="Acticos Infotech"
               className="h-14 sm:h-16 w-auto max-w-[260px] object-contain object-left"
             />
           ) : (
             <img
               src={acticosLogo}
-              alt="Acticos Infotech LLP"
+              alt="Acticos Infotech"
               className="h-14 sm:h-16 w-auto max-w-[260px] object-contain object-left"
             />
           )}

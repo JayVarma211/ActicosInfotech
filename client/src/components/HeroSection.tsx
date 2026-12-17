@@ -104,7 +104,7 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
               </h1>
 
               <p className="hero-reveal text-base md:text-lg leading-relaxed text-white/60 max-w-xl mb-8">
-                Acticos Infotech LLP unites software engineering, brand design, AI-powered
+                Acticos Infotech unites software engineering, brand design, AI-powered
                 customer communication, and performance marketing into one connected
                 partner—helping ambitious businesses ship faster and scale cleanly.
               </p>

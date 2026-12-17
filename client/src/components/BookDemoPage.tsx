@@ -266,7 +266,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
               <div className="relative h-36 overflow-hidden">
                 <img
                   src={HERO_STUDIO_IMAGE}
-                  alt="Acticos Infotech LLP studio in Mumbai"
+                  alt="Acticos Infotech studio in Mumbai"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover opacity-55"
                 />

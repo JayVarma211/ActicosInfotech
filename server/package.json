@@ -1,7 +1,7 @@
 {
   "name": "acticos-infotech-server",
   "version": "1.0.0",
-  "description": "Express.js ES Module MVP backend for Acticos Infotech LLP",
+  "description": "Express.js ES Module MVP backend for Acticos Infotech",
   "type": "module",
   "main": "src/server.js",
   "scripts": {

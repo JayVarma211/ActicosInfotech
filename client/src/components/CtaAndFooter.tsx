@@ -411,7 +411,7 @@ export default function CtaAndFooter({
             <div className="lg:col-span-4 space-y-4">
               <img
                 src={acticosLogoLight}
-                alt="Acticos Infotech LLP"
+                alt="Acticos Infotech"
                 className="h-14 w-auto max-w-[250px] object-contain object-left"
               />
               <p className="text-sm text-white/55 leading-relaxed max-w-xs">
@@ -555,7 +555,7 @@ export default function CtaAndFooter({
           </div>
 
           <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-white/35">
-            <div>© 2026 Acticos Infotech LLP. All rights reserved.</div>
+            <div>© 2026 Acticos Infotech. All rights reserved.</div>
             <div className="flex flex-wrap items-center gap-6">
               <button
                 type="button"
