@@ -1,6 +1,4 @@
-import dotenv from 'dotenv';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -46,5 +44,10 @@ export const env = {
 };
 
 export function isSmtpConfigured() {
-  return Boolean(env.smtp.host && env.smtp.user && env.smtp.pass);
+  const smtp = env.smtp;
+  return Boolean(smtp.host && smtp.user && smtp.pass);
+}
+
+export function getEmailBinding() {
+  return runtimeBindings?.EMAIL || null;
 }

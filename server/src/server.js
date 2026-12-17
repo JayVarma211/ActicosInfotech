@@ -1,3 +1,4 @@
+import './config/dotenv.js';
 import { createApp } from './app.js';
 import { env } from './config/env.js';
 import { closeDatabase, connectDatabase } from './config/db.js';

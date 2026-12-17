@@ -5,6 +5,7 @@ const { Pool } = pg;
 
 let mode = 'postgres';
 let pgPool = null;
+let d1 = null;
 
 const PG_SCHEMA_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS demo_bookings (
