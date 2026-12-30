@@ -3,7 +3,8 @@ import { getObject } from '../config/storage.js';
 export const MediaController = {
   async get(req, res, next) {
     try {
-      const key = String(req.params[0] || '');
+      const raw = req.params.splat ?? req.params[0] ?? '';
+      const key = Array.isArray(raw) ? raw.join('/') : String(raw);
       if (!key) {
         return res.status(400).json({ success: false, message: 'Missing object key.' });
       }

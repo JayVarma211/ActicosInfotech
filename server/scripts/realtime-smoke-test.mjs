@@ -1,7 +1,7 @@
 ﻿import { createRealtimeClient } from '@neon/realtime/client';
 import { env } from '../src/config/env.js';
 
-const API = process.env.API_URL || 'http://localhost:5000/api';
+const API = process.env.API_URL || `http://localhost:${env.port}/api`;
 const marker = `NEON LIVE TEST ${Date.now()}`;
 
 function log(step, message) {

@@ -28,7 +28,7 @@ function wrapEmailHtml({ title, subtitle, intro, rows, footerNote }) {
   <div style="font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#f7f7f4;padding:28px 16px;color:#0b0f17;">
     <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;">
       <div style="background:#080b12;color:#ffffff;padding:20px 24px;">
-        <div style="font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#b8f135;font-weight:700;">Acticos Infotech LLP</div>
+        <div style="font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#b8f135;font-weight:700;">Acticos Infotech</div>
         <h1 style="margin:6px 0 0;font-size:20px;line-height:1.3;font-weight:700;">${escapeHtml(title)}</h1>
         ${subtitle ? `<p style="margin:4px 0 0;font-size:13px;color:#cbd5e1;">${escapeHtml(subtitle)}</p>` : ''}
       </div>
@@ -119,11 +119,11 @@ export const MailService = {
       userHtml: wrapEmailHtml({
         title: 'Your Demo Session Is Requested',
         subtitle: `${booking.focusArea}${booking.preferredDate ? ` · ${booking.preferredDate}` : ''}${booking.preferredTime ? ` · ${booking.preferredTime}` : ''}`,
-        intro: `Hi ${booking.fullName}, thank you for booking a session with Acticos Infotech LLP. Our solutions desk has received your request and will send a calendar invite shortly.`,
+        intro: `Hi ${booking.fullName}, thank you for booking a session with Acticos Infotech. Our solutions desk has received your request and will send a calendar invite shortly.`,
         rows,
         footerNote: 'Need to update your slot? Reply directly to this email or write to sales@acticosinfotech.com.',
       }),
-      userText: `Hi ${booking.fullName},\n\nThank you for booking a demo with Acticos Infotech LLP.\n\n${plainDetails}\n\nOur solutions desk will send your calendar invite shortly.\n`,
+      userText: `Hi ${booking.fullName},\n\nThank you for booking a demo with Acticos Infotech.\n\n${plainDetails}\n\nOur solutions desk will send your calendar invite shortly.\n`,
       ownerSubject: `[New Demo Booking] ${booking.fullName} — ${booking.focusArea}`,
       ownerHtml: wrapEmailHtml({
         title: 'New Demo Booking Received',
@@ -153,15 +153,15 @@ export const MailService = {
 
     return sendPair({
       userEmail: inquiry.email,
-      userSubject: 'We received your message — Acticos Infotech LLP',
+      userSubject: 'We received your message — Acticos Infotech',
       userHtml: wrapEmailHtml({
         title: 'Thank You for Reaching Out',
         subtitle: inquiry.service || 'General & Project Inquiry',
         intro: `Hi ${inquiry.fullName}, we have received your inquiry and a lead from our team will respond within one business day.`,
         rows,
-        footerNote: 'Acticos Infotech LLP · https://acticosinfotech.com',
+        footerNote: 'Acticos Infotech · https://acticosinfotech.com',
       }),
-      userText: `Hi ${inquiry.fullName},\n\nThank you for contacting Acticos Infotech LLP. We received your inquiry:\n\n${plainDetails}\n\nWe will get back to you within one business day.\n`,
+      userText: `Hi ${inquiry.fullName},\n\nThank you for contacting Acticos Infotech. We received your inquiry:\n\n${plainDetails}\n\nWe will get back to you within one business day.\n`,
       ownerSubject: `[New Inquiry] ${inquiry.fullName}${inquiry.service ? ` — ${inquiry.service}` : ''}`,
       ownerHtml: wrapEmailHtml({
         title: 'New Contact Inquiry Received',
@@ -193,11 +193,11 @@ export const MailService = {
       userHtml: wrapEmailHtml({
         title: 'Application Received',
         subtitle: application.role,
-        intro: `Hi ${application.fullName}, thank you for applying to Acticos Infotech LLP. Our hiring team will review your profile and reach out if there is a fit.`,
+        intro: `Hi ${application.fullName}, thank you for applying to Acticos Infotech. Our hiring team will review your profile and reach out if there is a fit.`,
         rows,
-        footerNote: 'Acticos Infotech LLP · Careers Desk',
+        footerNote: 'Acticos Infotech · Careers Desk',
       }),
-      userText: `Hi ${application.fullName},\n\nThank you for applying for ${application.role} at Acticos Infotech LLP.\n\n${plainDetails}\n`,
+      userText: `Hi ${application.fullName},\n\nThank you for applying for ${application.role} at Acticos Infotech.\n\n${plainDetails}\n`,
       ownerSubject: `[Career Application] ${application.fullName} — ${application.role}`,
       ownerHtml: wrapEmailHtml({
         title: 'New Career Application',

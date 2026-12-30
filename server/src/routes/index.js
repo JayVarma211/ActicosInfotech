@@ -24,7 +24,7 @@ router.get('/health', (_req, res) => {
   });
 });
 
-router.get('/media/*', MediaController.get);
+router.get('/media/*splat', MediaController.get);
 router.use('/demos', demoRoutes);
 router.use('/contacts', contactRoutes);
 router.use('/careers', careerRoutes);

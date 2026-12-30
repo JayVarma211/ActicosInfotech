@@ -57,7 +57,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
           >
             <img
               src={acticosLogo}
-              alt="Acticos Infotech LLP"
+              alt="Acticos Infotech"
               className="w-52 sm:w-64 h-auto object-contain mb-8"
             />
 

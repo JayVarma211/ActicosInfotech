@@ -1,6 +1,6 @@
-# Acticos Infotech LLP — Website
+# Acticos Infotech — Website
 
-Marketing website for Acticos Infotech LLP: AI-native CPaaS positioning, a live product UI, GSAP motion, and pages for About, Team, Certificates, Careers, Contact, Newsroom, the platform/service verticals, and legal content.
+Marketing website for Acticos Infotech: AI-native CPaaS positioning, a live product UI, GSAP motion, and pages for About, Team, Certificates, Careers, Contact, Newsroom, the platform/service verticals, and legal content.
 
 **Live:** https://acticosinfotech.com (also https://acticos-web.priyankshah-dev.workers.dev)
 **API:** https://api.acticosinfotech.com (also https://acticos-api.priyankshah-dev.workers.dev)

@@ -1,5 +1,5 @@
 import pg from 'pg';
-import { env } from './env.js';
+import { env, getDbBinding } from './env.js';
 
 const { Pool } = pg;
 
@@ -102,6 +102,111 @@ const PG_SCHEMA_STATEMENTS = [
   )`,
 ];
 
+// Cloudflare D1 (SQLite) schema. Kept in sync with PG_SCHEMA_STATEMENTS so
+// the same API works against Neon Postgres locally and D1 in production.
+const D1_SCHEMA_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS demo_bookings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    focus_area TEXT NOT NULL,
+    preferred_date TEXT,
+    preferred_time TEXT,
+    full_name TEXT NOT NULL,
+    work_email TEXT NOT NULL,
+    company TEXT,
+    phone TEXT,
+    team_scope TEXT,
+    notes TEXT,
+    source TEXT DEFAULT 'book-a-demo',
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS contact_inquiries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    full_name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    company TEXT,
+    phone TEXT,
+    service TEXT,
+    message TEXT NOT NULL,
+    source TEXT DEFAULT 'contact-page',
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS career_applications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    role TEXT NOT NULL,
+    full_name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    portfolio_url TEXT,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS team_members (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL,
+    department TEXT NOT NULL,
+    bio TEXT NOT NULL,
+    photo TEXT,
+    sort_order INTEGER DEFAULT 0,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS services_verticals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT UNIQUE NOT NULL,
+    index_label TEXT NOT NULL,
+    title TEXT NOT NULL,
+    tagline TEXT NOT NULL,
+    description TEXT NOT NULL,
+    metric_value TEXT,
+    metric_label TEXT,
+    cta_label TEXT,
+    deliverables_json TEXT,
+    image TEXT,
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS seo_settings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    page_key TEXT UNIQUE NOT NULL,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL,
+    og_title TEXT,
+    og_description TEXT,
+    keywords TEXT,
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS site_images (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slot_key TEXT UNIQUE NOT NULL,
+    title TEXT NOT NULL,
+    category TEXT NOT NULL,
+    image_url TEXT NOT NULL,
+    alt_text TEXT,
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS live_activity (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL,
+    message TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+  `CREATE TABLE IF NOT EXISTS site_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+  `CREATE TABLE IF NOT EXISTS cms_revision (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    entity TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+];
+
+/**
+ * D1 prepared statements use positional "?" placeholders, while the shared
+ * model SQL is written for Postgres ("$1", "$2", ...). Rewrite them on the fly.
+ */
+function toD1Placeholders(sql) {
+  return sql.replace(/\$(\d+)/g, '?');
+}
+
 /**
  * Neon/PgBouncer URLs include libpq-only params that node-postgres does not
  * understand over the wire, and `sslmode=require` logs a verification warning.
@@ -121,9 +226,19 @@ function normalizeConnectionString(connectionString) {
 }
 
 export async function connectDatabase() {
+  // Cloudflare Workers: the D1 binding is the database.
+  const binding = getDbBinding();
+  if (binding) {
+    mode = 'd1';
+    d1 = binding;
+    await d1.batch(D1_SCHEMA_STATEMENTS.map((stmt) => d1.prepare(stmt)));
+    console.log('[DB] Connected to Cloudflare D1 database.');
+    return { mode };
+  }
+
   if (!env.databaseUrl) {
     throw new Error(
-      'DATABASE_URL is not set. Run `neon deploy` in the project root to pull the Neon environment, or add DATABASE_URL to server/.env.'
+      'No database configured. Bind a D1 database (DB) or set DATABASE_URL in server/.env.'
     );
   }
 
@@ -155,10 +270,18 @@ export function getDbMode() {
 }
 
 /**
- * Execute an INSERT query using `$1, $2, ...` placeholders and return the inserted row id.
- * The second argument is kept for backwards compatibility with older call sites.
+ * Execute an INSERT query and return the inserted row id.
+ * The SQLite variant is used on D1; when it is missing the Postgres SQL is
+ * adapted (`$n` -> `?`, trailing RETURNING removed).
  */
-export async function insertRow(sqlPostgres, _sqlSqlite, params) {
+export async function insertRow(sqlPostgres, sqlSqlite, params = []) {
+  if (mode === 'd1') {
+    const sql =
+      (sqlSqlite && sqlSqlite.trim()) ||
+      sqlPostgres.replace(/\s+RETURNING\s+\w+\s*$/i, '');
+    const res = await d1.prepare(toD1Placeholders(sql)).bind(...params).run();
+    return res.meta?.last_row_id ?? null;
+  }
   const res = await pgPool.query(`${sqlPostgres} RETURNING id`, params);
   return res.rows[0]?.id;
 }
@@ -167,6 +290,11 @@ export async function insertRow(sqlPostgres, _sqlSqlite, params) {
  * Execute a SELECT query and return all matching rows.
  */
 export async function selectRows(sql, params = []) {
+  if (mode === 'd1') {
+    const stmt = d1.prepare(toD1Placeholders(sql));
+    const res = params.length ? await stmt.bind(...params).all() : await stmt.all();
+    return res.results ?? [];
+  }
   const res = await pgPool.query(sql, params);
   return res.rows;
 }
@@ -174,12 +302,21 @@ export async function selectRows(sql, params = []) {
 /**
  * Execute an UPDATE or DELETE query and return affected row count.
  */
-export async function executeQuery(sqlPostgres, _sqlSqlite, params = []) {
+export async function executeQuery(sqlPostgres, sqlSqlite, params = []) {
+  if (mode === 'd1') {
+    const sql = (sqlSqlite && sqlSqlite.trim()) || sqlPostgres;
+    const res = await d1.prepare(toD1Placeholders(sql)).bind(...params).run();
+    return res.meta?.changes ?? 0;
+  }
   const res = await pgPool.query(sqlPostgres, params);
   return res.rowCount ?? 0;
 }
 
 export async function closeDatabase() {
+  if (mode === 'd1') {
+    d1 = null;
+    return;
+  }
   if (pgPool) {
     await pgPool.end();
     pgPool = null;
