@@ -11,6 +11,9 @@ import ProcessSection from './components/ProcessSection';
 import WhyAndTeamSection from './components/WhyAndTeamSection';
 import VerticalDetailPage from './components/VerticalDetailPage';
 import CompanyPages from './components/CompanyPages';
+import ToolsPage from './components/ToolsPage';
+import WorkPage from './components/WorkPage';
+import ToolsPreviewSection from './components/ToolsPreviewSection';
 import BookDemoPage from './components/BookDemoPage';
 import AdminPanel from './components/AdminPanel';
 import CtaAndFooter from './components/CtaAndFooter';
@@ -21,19 +24,23 @@ import { useCms } from './cms/CmsProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const LEGACY_PLATFORM_SLUGS: Record<string, ServiceId> = {
-  development: 'software-development',
+const LEGACY_SERVICE_SLUGS: Record<string, ServiceId> = {
+  development: 'website-web-app-development',
+  'software-development': 'website-web-app-development',
   creative: 'social-media-creative',
   marketing: 'digital-marketing',
   events: 'media-production',
+  'crm-erp-automation': 'custom-crm-development',
 };
 
 function routeToPath(route: PageRoute): string {
   if (route.type === 'home') return '/';
   if (route.type === 'newsroom') return '/newsroom';
+  if (route.type === 'tools') return '/tools';
+  if (route.type === 'work') return '/work';
   if (route.type === 'demo') return '/book-a-demo';
   if (route.type === 'admin') return '/admin';
-  if (route.type === 'vertical') return `/platform/${route.id}`;
+  if (route.type === 'vertical') return `/services/${route.id}`;
   return `/company/${route.id}`;
 }
 
@@ -42,14 +49,16 @@ function pathToRoute(pathname: string, hash = ''): PageRoute {
   const clean = source.replace(/^\/+|\/+$/g, '').toLowerCase();
   if (!clean) return { type: 'home' };
   if (clean === 'newsroom') return { type: 'newsroom' };
+  if (clean === 'tools') return { type: 'tools' };
+  if (clean === 'work') return { type: 'work' };
   if (clean === 'book-a-demo') return { type: 'demo' };
   if (clean === 'admin') return { type: 'admin' };
 
   const [section, slug] = clean.split('/');
-  if (section === 'platform' && LEGACY_PLATFORM_SLUGS[slug]) {
-    return { type: 'vertical', id: LEGACY_PLATFORM_SLUGS[slug] };
+  if ((section === 'platform' || section === 'services') && LEGACY_SERVICE_SLUGS[slug]) {
+    return { type: 'vertical', id: LEGACY_SERVICE_SLUGS[slug] };
   }
-  if (section === 'platform' && slug) {
+  if ((section === 'platform' || section === 'services') && slug) {
     return { type: 'vertical', id: slug };
   }
   if (
@@ -70,7 +79,7 @@ export default function App() {
   const [route, setRoute] = useState<PageRoute>(() =>
     pathToRoute(window.location.pathname, window.location.hash)
   );
-  const [bookingTopic, setBookingTopic] = useState('Platform Demo');
+  const [bookingTopic, setBookingTopic] = useState('Project Consultation');
   const [legalDocKey, setLegalDocKey] = useState<'privacy' | 'terms' | 'cookies' | null>(
     null
   );
@@ -156,7 +165,7 @@ export default function App() {
   };
 
   const handleOpenBooking = (presetTopic?: string) => {
-    const nextTopic = presetTopic || 'Platform Demo';
+    const nextTopic = presetTopic || 'Project Consultation';
     setBookingTopic(nextTopic);
     handleNavigate({ type: 'demo', topic: nextTopic });
   };
@@ -195,7 +204,17 @@ export default function App() {
                   />
                   <ProcessSection onOpenBooking={handleOpenBooking} />
                   <WhyAndTeamSection />
+                  <ToolsPreviewSection onNavigate={handleNavigate} />
                 </>
+              )}
+
+              {route.type === 'tools' && <ToolsPage onNavigate={handleNavigate} />}
+
+              {route.type === 'work' && (
+                <WorkPage
+                  onNavigate={handleNavigate}
+                  onOpenBooking={handleOpenBooking}
+                />
               )}
 
               {route.type === 'vertical' && (

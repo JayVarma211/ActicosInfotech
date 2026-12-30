@@ -12,7 +12,7 @@ import {
   Phone,
   ShieldCheck,
 } from 'lucide-react';
-import { JOB_ROLES, NEWS_ARTICLES, PageRoute, PLATFORM_MODULES } from '../data/acticosData';
+import { JOB_ROLES, NEWS_ARTICLES, PageRoute } from '../data/acticosData';
 import { useCms } from '../cms/CmsProvider';
 import { postApi } from '../utils/api';
 
@@ -495,7 +495,7 @@ export default function CompanyPages({
             </div>
           </div>
 
-          {/* Executive Leadership & Platform Stack */}
+          {/* Executive Leadership & Core Capabilities */}
           <div className="max-w-[1280px] mx-auto px-6 md:px-10 py-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
               {/* Leadership Spotlight */}
@@ -555,35 +555,37 @@ export default function CompanyPages({
                 </div>
               </div>
 
-              {/* Proprietary Platform Suite */}
+              {/* Core capabilities */}
               <div className="lg:col-span-6 space-y-6">
                 <div>
                   <p className="text-xs font-medium tracking-[0.14em] text-white/45 uppercase mb-2">
-                    In-House Software
+                    What we build
                   </p>
                   <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
-                    Proprietary communication &amp; AI tools.
+                    One team for software, marketing, and media.
                   </h2>
                 </div>
 
                 <div className="space-y-4">
-                  {PLATFORM_MODULES.slice(0, 4).map((mod) => (
+                  {[
+                    { title: 'Custom CRM Development', category: 'Software', note: 'Lead capture, pipelines, follow-ups, and reporting built around your sales process.' },
+                    { title: 'ERP Software Development', category: 'Software', note: 'Operations, finance, inventory, and HR connected in one reliable system.' },
+                    { title: 'Websites & Mobile Apps', category: 'Build', note: 'Fast websites, web apps, and mobile apps designed for real-world use.' },
+                    { title: 'Marketing & Media', category: 'Growth', note: 'Performance campaigns, social creative, and media production that build visibility.' },
+                  ].map((item) => (
                     <div
-                      key={mod.id}
+                      key={item.title}
                       className="p-5 rounded-2xl bg-[#1B1F1E] border border-white/10 flex items-start justify-between gap-4"
                     >
                       <div>
                         <div className="text-xs font-medium text-white/45 mb-1">
-                          {mod.category} ·{' '}
-                          <span className="font-mono text-[#B9EF82]">
-                            {mod.latencyOrSpec}
-                          </span>
+                          {item.category}
                         </div>
                         <h3 className="text-base font-bold text-white mb-1">
-                          {mod.title}
+                          {item.title}
                         </h3>
                         <p className="text-xs sm:text-sm text-white/60 leading-relaxed">
-                          {mod.summary}
+                          {item.note}
                         </p>
                       </div>
                     </div>
@@ -593,18 +595,18 @@ export default function CompanyPages({
                 <div className="p-6 rounded-2xl bg-[#1B1F1E] text-white flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <div className="text-base font-bold">
-                      Want to see Supportix, VoiceX, or Unified Inbox live?
+                      Want to see how we would build your system?
                     </div>
                     <div className="text-xs text-white/45 mt-0.5">
-                      30-minute tailored walkthrough with our engineering leads.
+                      30-minute tailored walkthrough with our team.
                     </div>
                   </div>
                   <button
                     type="button"
-                    onClick={() => onOpenBooking('About Us — Platform Demo')}
+                    onClick={() => onOpenBooking('About Us - Project Consultation')}
                     className="px-5 py-2.5 rounded-full bg-white text-[#080B12] text-xs font-semibold hover:bg-slate-200 transition-colors whitespace-nowrap cursor-pointer"
                   >
-                    Book a Demo
+                    Book a consultation
                   </button>
                 </div>
               </div>
@@ -661,7 +663,7 @@ export default function CompanyPages({
               {
                 code: 'SEC · TENANT',
                 title: 'Isolated Enterprise AI Indexing',
-                authority: 'Acticos Platform Security Baseline',
+                authority: 'Acticos Security Baseline',
                 detail:
                   'Role-scoped document indexing for FileGPT and Supportix with zero cross-tenant data leakage or public model training.',
               },
@@ -1309,7 +1311,7 @@ export default function CompanyPages({
                         className="w-full px-4 py-3 rounded-lg bg-[#151818] border border-white/15 text-sm text-white focus:outline-none focus:border-[#B8F135]"
                       >
                         <option value="New Project Inquiry">New Project Inquiry</option>
-                        <option value="Platform & AI Demo">Platform &amp; AI Demo</option>
+                        <option value="Project Consultation">Project Consultation</option>
                         <option value="Client Support Desk">Client Support Desk</option>
                         <option value="Partnerships & Events">Partnerships &amp; Events</option>
                       </select>

@@ -5,22 +5,21 @@ import {
   Briefcase,
   Building2,
   ChevronDown,
-  Cloud,
-  Code2,
-  Database,
-  Globe,
   Layers,
   Mail,
   Megaphone,
   Menu,
+  MonitorSmartphone,
+  PenTool,
   ShieldCheck,
-  Sparkles,
+  Smartphone,
   Users,
   Video,
+  Workflow,
+  Wrench,
   X,
 } from 'lucide-react';
 import { PageRoute } from '../data/acticosData';
-import { useCms } from '../cms/CmsProvider';
 import acticosLogo from '../assets/images/acticos-logo.png';
 import acticosLogoLight from '../assets/images/acticos-logo-light.png';
 
@@ -31,16 +30,20 @@ interface NavbarProps {
   dark?: boolean;
 }
 
-const PLATFORM_ICONS = [
-  Megaphone,
-  Sparkles,
-  Database,
-  Code2,
-  Cloud,
-  Video,
-  Layers,
-  Globe,
-  Users,
+type DropdownId = 'marketing' | 'software' | 'company';
+
+const MARKETING_ITEMS = [
+  { id: 'digital-marketing', title: 'Digital Marketing and Growth', subtitle: 'SEO, ads, leads, and performance campaigns', icon: Megaphone },
+  { id: 'social-media-creative', title: 'Social Media Management & Creative Studio', subtitle: 'Content, design, reels, and brand presence', icon: PenTool },
+  { id: 'media-production', title: 'Media Production & Digital Broadcast', subtitle: 'Video, live streaming, and post-production', icon: Video },
+];
+
+const SOFTWARE_ITEMS = [
+  { id: 'custom-crm-development', title: 'Custom CRM Development', subtitle: 'Sales, leads, follow-ups, and customer tracking', icon: Users },
+  { id: 'erp-software-development', title: 'ERP Software Development', subtitle: 'Operations, finance, inventory, and HR systems', icon: Layers },
+  { id: 'business-automation-integrations', title: 'Business Automation & Integrations', subtitle: 'Connect tools and automate daily workflows', icon: Workflow },
+  { id: 'website-web-app-development', title: 'Website & Web App Development', subtitle: 'Fast websites, portals, and web applications', icon: MonitorSmartphone },
+  { id: 'mobile-app-development', title: 'Mobile App Development', subtitle: 'Android and iOS apps built for real users', icon: Smartphone },
 ];
 
 export default function Navbar({
@@ -51,16 +54,11 @@ export default function Navbar({
 }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [openDropdown, setOpenDropdown] = useState<'platform' | 'company' | null>(null);
+  const [openDropdown, setOpenDropdown] = useState<DropdownId | null>(null);
   const navRef = useRef<HTMLElement>(null);
-  const { services } = useCms();
 
-  const platformItems = services.map((service, index) => ({
-    id: service.id,
-    title: service.title,
-    subtitle: service.tagline,
-    icon: PLATFORM_ICONS[index % PLATFORM_ICONS.length],
-  }));
+  const marketingActive = currentRoute.type === 'vertical' && MARKETING_ITEMS.some((i) => i.id === currentRoute.id);
+  const softwareActive = currentRoute.type === 'vertical' && SOFTWARE_ITEMS.some((i) => i.id === currentRoute.id);
 
   useEffect(() => {
     const onScroll = () => {
@@ -170,75 +168,46 @@ export default function Navbar({
           )}
         </a>
 
-        {/* Zone 2: Clean single-line nav links with Platform & Company dropdown menus */}
+        {/* Zone 2: Primary navigation */}
         <nav
           className={`hidden md:flex items-center gap-6 text-sm font-medium relative ${shell.nav}`}
           aria-label="Primary"
         >
-          {/* Platform Dropdown */}
+          {/* Marketing Dropdown */}
           <div className="relative">
             <button
               type="button"
-              aria-expanded={openDropdown === 'platform'}
-              onClick={() =>
-                setOpenDropdown((prev) => (prev === 'platform' ? null : 'platform'))
-              }
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${shell.focus} focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                openDropdown === 'platform' || currentRoute.type === 'vertical'
-                  ? shell.triggerActive
-                  : shell.triggerIdle
+              aria-expanded={openDropdown === 'marketing'}
+              onClick={() => setOpenDropdown((prev) => (prev === 'marketing' ? null : 'marketing'))}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${shell.focus} focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                openDropdown === 'marketing' || marketingActive ? shell.triggerActive : shell.triggerIdle
               }`}
             >
-              <span>Platform</span>
-              <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                  openDropdown === 'platform' ? 'rotate-180' : ''
-                }`}
-              />
+              <span>Marketing &amp; Media</span>
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-150 ${openDropdown === 'marketing' ? 'rotate-180' : ''}`} />
             </button>
 
             <AnimatePresence>
-              {openDropdown === 'platform' && (
+              {openDropdown === 'marketing' && (
                 <motion.div
                   initial={{ opacity: 0, y: -8, scale: 0.985 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -6, scale: 0.985 }}
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  className={`fixed left-1/2 top-20 -translate-x-1/2 mt-2 w-[min(720px,calc(100vw-2rem))] rounded-2xl border p-4 grid grid-cols-2 gap-1 z-50 ${shell.panel}`}
+                  className={`absolute left-0 top-full mt-7 w-[min(460px,calc(100vw-2rem))] rounded-2xl border p-2.5 grid grid-cols-1 gap-1.5 z-50 ${shell.panel}`}
                   role="menu"
                 >
-                  {platformItems.map((item) => {
+                  {MARKETING_ITEMS.map((item) => {
                     const Icon = item.icon;
-                    const active =
-                      currentRoute.type === 'vertical' && currentRoute.id === item.id;
+                    const active = currentRoute.type === 'vertical' && currentRoute.id === item.id;
                     return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="menuitem"
-                        onClick={() => navigateTo({ type: 'vertical', id: item.id })}
-                        className={`flex items-start gap-3.5 p-3 rounded-xl transition-colors text-left cursor-pointer group ${
-                          active ? shell.itemActive : shell.itemIdle
-                        }`}
-                      >
-                        <span
-                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                            active
-                              ? shell.iconActive
-                              : `${shell.iconIdle} group-hover:bg-[#B9EF82] group-hover:text-[#151818]`
-                          }`}
-                        >
+                      <button key={item.id} type="button" role="menuitem" onClick={() => navigateTo({ type: 'vertical', id: item.id })} className={`flex items-start gap-3.5 p-2.5 rounded-xl transition-colors text-left cursor-pointer group ${active ? shell.itemActive : shell.itemIdle}`}>
+                        <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${active ? shell.iconActive : `${shell.iconIdle} group-hover:bg-[#B9EF82] group-hover:text-[#151818]`}`}>
                           <Icon className="w-4 h-4" />
                         </span>
                         <div className="min-w-0">
-                          <div className={`text-sm font-semibold leading-snug ${shell.itemTitle}`}>
-                            {item.title}
-                          </div>
-                          <div
-                            className={`text-xs leading-relaxed mt-1 ${shell.itemSubtitle}`}
-                          >
-                            {item.subtitle}
-                          </div>
+                          <div className={`text-sm font-semibold leading-snug ${shell.itemTitle}`}>{item.title}</div>
+                          <div className={`text-xs leading-relaxed mt-1 ${shell.itemSubtitle}`}>{item.subtitle}</div>
                         </div>
                       </button>
                     );
@@ -247,6 +216,61 @@ export default function Navbar({
               )}
             </AnimatePresence>
           </div>
+
+          {/* Software Dropdown */}
+          <div className="relative">
+            <button
+              type="button"
+              aria-expanded={openDropdown === 'software'}
+              onClick={() => setOpenDropdown((prev) => (prev === 'software' ? null : 'software'))}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${shell.focus} focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                openDropdown === 'software' || softwareActive ? shell.triggerActive : shell.triggerIdle
+              }`}
+            >
+              <span>Software &amp; Development</span>
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-150 ${openDropdown === 'software' ? 'rotate-180' : ''}`} />
+            </button>
+
+            <AnimatePresence>
+              {openDropdown === 'software' && (
+                <motion.div
+                  initial={{ opacity: 0, y: -8, scale: 0.985 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.985 }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  className={`absolute left-1/2 top-full mt-7 -translate-x-1/2 w-[min(660px,calc(100vw-2rem))] rounded-2xl border p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 z-50 ${shell.panel}`}
+                  role="menu"
+                >
+                  {SOFTWARE_ITEMS.map((item, i) => {
+                    const Icon = item.icon;
+                    const active = currentRoute.type === 'vertical' && currentRoute.id === item.id;
+                    return (
+                      <button key={item.id} type="button" role="menuitem" onClick={() => navigateTo({ type: 'vertical', id: item.id })} className={`flex items-start gap-3.5 p-2.5 rounded-xl transition-colors text-left cursor-pointer group ${i === SOFTWARE_ITEMS.length - 1 ? 'sm:col-span-2' : ''} ${active ? shell.itemActive : shell.itemIdle}`}>
+                        <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${active ? shell.iconActive : `${shell.iconIdle} group-hover:bg-[#B9EF82] group-hover:text-[#151818]`}`}>
+                          <Icon className="w-4 h-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className={`text-sm font-semibold leading-snug ${shell.itemTitle}`}>{item.title}</div>
+                          <div className={`text-xs leading-relaxed mt-1 ${shell.itemSubtitle}`}>{item.subtitle}</div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Work */}
+          <button
+            type="button"
+            onClick={() => navigateTo({ type: 'work' })}
+            className={`px-3 py-1.5 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${shell.focus} focus-visible:outline-2 focus-visible:outline-offset-2 ${
+              currentRoute.type === 'work' ? shell.triggerActive : shell.triggerIdle
+            }`}
+          >
+            Work
+          </button>
 
           {/* Company Dropdown */}
           <div className="relative">
@@ -257,7 +281,7 @@ export default function Navbar({
                 setOpenDropdown((prev) => (prev === 'company' ? null : 'company'))
               }
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${shell.focus} focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                openDropdown === 'company' || currentRoute.type === 'company'
+                openDropdown === 'company' || currentRoute.type === 'company' || currentRoute.type === 'tools'
                   ? shell.triggerActive
                   : shell.triggerIdle
               }`}
@@ -277,12 +301,12 @@ export default function Navbar({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -6, scale: 0.985 }}
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                  className={`fixed left-1/2 top-20 -translate-x-1/2 mt-2 w-[min(560px,calc(100vw-2rem))] rounded-2xl border p-6 grid grid-cols-2 gap-6 z-50 ${shell.panel}`}
+                  className={`absolute left-1/2 top-full mt-7 -translate-x-1/2 w-[min(560px,calc(100vw-2rem))] rounded-2xl border p-2.5 grid grid-cols-2 gap-3 z-50 ${shell.panel}`}
                   role="menu"
                 >
                   <div>
                     <div
-                      className={`font-mono text-[11px] uppercase tracking-wider mb-3 px-2 ${shell.panelLabel}`}
+                      className={`font-mono text-[11px] uppercase tracking-wider px-2.5 pt-1 mb-1.5 ${shell.panelLabel}`}
                     >
                       About
                     </div>
@@ -291,7 +315,7 @@ export default function Navbar({
                         type="button"
                         role="menuitem"
                         onClick={() => navigateTo({ type: 'company', id: 'about' })}
-                        className={`w-full flex items-start gap-3.5 p-2 rounded-xl transition-colors text-left cursor-pointer group ${shell.itemIdle}`}
+                        className={`w-full flex items-start gap-3.5 p-2.5 rounded-xl transition-colors text-left cursor-pointer group ${shell.itemIdle}`}
                       >
                         <span
                           className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${shell.iconIdle} group-hover:bg-[#B9EF82] group-hover:text-[#151818]`}
@@ -299,11 +323,11 @@ export default function Navbar({
                           <Building2 className="w-4 h-4" />
                         </span>
                         <div>
-                          <div className={`text-sm font-semibold ${shell.itemTitle}`}>
+                          <div className={`text-sm font-semibold leading-snug ${shell.itemTitle}`}>
                             About Us
                           </div>
                           <div
-                            className={`text-xs leading-snug mt-0.5 ${shell.itemSubtitle}`}
+                            className={`text-xs leading-relaxed mt-1 ${shell.itemSubtitle}`}
                           >
                             Learn more about our company, mission, and vision
                           </div>
@@ -314,7 +338,7 @@ export default function Navbar({
                         type="button"
                         role="menuitem"
                         onClick={() => navigateTo({ type: 'company', id: 'certificates' })}
-                        className={`w-full flex items-start gap-3.5 p-2 rounded-xl transition-colors text-left cursor-pointer group ${shell.itemIdle}`}
+                        className={`w-full flex items-start gap-3.5 p-2.5 rounded-xl transition-colors text-left cursor-pointer group ${shell.itemIdle}`}
                       >
                         <span
                           className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${shell.iconIdle} group-hover:bg-[#B9EF82] group-hover:text-[#151818]`}
@@ -322,11 +346,11 @@ export default function Navbar({
                           <ShieldCheck className="w-4 h-4" />
                         </span>
                         <div>
-                          <div className={`text-sm font-semibold ${shell.itemTitle}`}>
+                          <div className={`text-sm font-semibold leading-snug ${shell.itemTitle}`}>
                             Certificates
                           </div>
                           <div
-                            className={`text-xs leading-snug mt-0.5 ${shell.itemSubtitle}`}
+                            className={`text-xs leading-relaxed mt-1 ${shell.itemSubtitle}`}
                           >
                             Explore our certifications, compliance, and recognitions
                           </div>
@@ -337,7 +361,7 @@ export default function Navbar({
                         type="button"
                         role="menuitem"
                         onClick={() => navigateTo({ type: 'company', id: 'contact' })}
-                        className={`w-full flex items-start gap-3.5 p-2 rounded-xl transition-colors text-left cursor-pointer group ${shell.itemIdle}`}
+                        className={`w-full flex items-start gap-3.5 p-2.5 rounded-xl transition-colors text-left cursor-pointer group ${shell.itemIdle}`}
                       >
                         <span
                           className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${shell.iconIdle} group-hover:bg-[#B9EF82] group-hover:text-[#151818]`}
@@ -345,11 +369,11 @@ export default function Navbar({
                           <Mail className="w-4 h-4" />
                         </span>
                         <div>
-                          <div className={`text-sm font-semibold ${shell.itemTitle}`}>
+                          <div className={`text-sm font-semibold leading-snug ${shell.itemTitle}`}>
                             Contact Us
                           </div>
                           <div
-                            className={`text-xs leading-snug mt-0.5 ${shell.itemSubtitle}`}
+                            className={`text-xs leading-relaxed mt-1 ${shell.itemSubtitle}`}
                           >
                             Get in touch with our team for support and inquiries
                           </div>
@@ -360,16 +384,16 @@ export default function Navbar({
 
                   <div>
                     <div
-                      className={`font-mono text-[11px] uppercase tracking-wider mb-3 px-2 ${shell.panelLabel}`}
+                      className={`font-mono text-[11px] uppercase tracking-wider px-2.5 pt-1 mb-1.5 ${shell.panelLabel}`}
                     >
-                      People
+                      Explore
                     </div>
                     <div className="space-y-1.5">
                       <button
                         type="button"
                         role="menuitem"
                         onClick={() => navigateTo({ type: 'company', id: 'team' })}
-                        className={`w-full flex items-start gap-3.5 p-2 rounded-xl transition-colors text-left cursor-pointer group ${shell.itemIdle}`}
+                        className={`w-full flex items-start gap-3.5 p-2.5 rounded-xl transition-colors text-left cursor-pointer group ${shell.itemIdle}`}
                       >
                         <span
                           className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${shell.iconIdle} group-hover:bg-[#B9EF82] group-hover:text-[#151818]`}
@@ -377,11 +401,11 @@ export default function Navbar({
                           <Users className="w-4 h-4" />
                         </span>
                         <div>
-                          <div className={`text-sm font-semibold ${shell.itemTitle}`}>
+                          <div className={`text-sm font-semibold leading-snug ${shell.itemTitle}`}>
                             Team
                           </div>
                           <div
-                            className={`text-xs leading-snug mt-0.5 ${shell.itemSubtitle}`}
+                            className={`text-xs leading-relaxed mt-1 ${shell.itemSubtitle}`}
                           >
                             Meet the leadership and people behind our success
                           </div>
@@ -392,7 +416,7 @@ export default function Navbar({
                         type="button"
                         role="menuitem"
                         onClick={() => navigateTo({ type: 'company', id: 'careers' })}
-                        className={`w-full flex items-start gap-3.5 p-2 rounded-xl transition-colors text-left cursor-pointer group ${shell.itemIdle}`}
+                        className={`w-full flex items-start gap-3.5 p-2.5 rounded-xl transition-colors text-left cursor-pointer group ${shell.itemIdle}`}
                       >
                         <span
                           className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${shell.iconIdle} group-hover:bg-[#B9EF82] group-hover:text-[#151818]`}
@@ -400,13 +424,36 @@ export default function Navbar({
                           <Briefcase className="w-4 h-4" />
                         </span>
                         <div>
-                          <div className={`text-sm font-semibold ${shell.itemTitle}`}>
+                          <div className={`text-sm font-semibold leading-snug ${shell.itemTitle}`}>
                             Careers
                           </div>
                           <div
-                            className={`text-xs leading-snug mt-0.5 ${shell.itemSubtitle}`}
+                            className={`text-xs leading-relaxed mt-1 ${shell.itemSubtitle}`}
                           >
                             Join our growing team and build your future with us
+                          </div>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => navigateTo({ type: 'tools' })}
+                        className={`w-full flex items-start gap-3.5 p-2.5 rounded-xl transition-colors text-left cursor-pointer group ${shell.itemIdle}`}
+                      >
+                        <span
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${shell.iconIdle} group-hover:bg-[#B9EF82] group-hover:text-[#151818]`}
+                        >
+                          <Wrench className="w-4 h-4" />
+                        </span>
+                        <div>
+                          <div className={`text-sm font-semibold leading-snug ${shell.itemTitle}`}>
+                            Tools
+                          </div>
+                          <div
+                            className={`text-xs leading-relaxed mt-1 ${shell.itemSubtitle}`}
+                          >
+                            Free calculators and generators for your business
                           </div>
                         </div>
                       </button>
@@ -435,7 +482,7 @@ export default function Navbar({
             onClick={() => {
               setOpenDropdown(null);
               setMobileOpen(false);
-              onOpenBooking('Platform Demo');
+              onOpenBooking('Project Consultation');
             }}
             className={`hidden sm:inline-flex items-center gap-2.5 pl-5 pr-2 py-1.5 text-sm font-semibold rounded-full transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${shell.focus} focus-visible:outline-2 focus-visible:outline-offset-2 ${
               dark
@@ -482,23 +529,35 @@ export default function Navbar({
             className={`md:hidden border-t px-6 py-5 space-y-4 max-h-[80vh] overflow-y-auto ${shell.mobileShell}`}
           >
             <div>
-              <div
-                className={`font-mono text-[11px] uppercase tracking-wider mb-2 ${shell.panelLabel}`}
-              >
-                Platform
-              </div>
+              <div className={`font-mono text-[11px] uppercase tracking-wider mb-2 ${shell.panelLabel}`}>Marketing &amp; Media</div>
               <div className="grid grid-cols-1 gap-1">
-                {platformItems.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => navigateTo({ type: 'vertical', id: item.id })}
-                    className={`py-2.5 text-left text-sm font-medium transition-colors ${shell.mobileText}`}
-                  >
+                {MARKETING_ITEMS.map((item) => (
+                  <button key={item.id} type="button" onClick={() => navigateTo({ type: 'vertical', id: item.id })} className={`py-2.5 text-left text-sm font-medium transition-colors ${shell.mobileText}`}>
                     {item.title}
                   </button>
                 ))}
               </div>
+            </div>
+
+            <div className={`pt-3 border-t ${shell.divider}`}>
+              <div className={`font-mono text-[11px] uppercase tracking-wider mb-2 ${shell.panelLabel}`}>Software &amp; Development</div>
+              <div className="grid grid-cols-1 gap-1">
+                {SOFTWARE_ITEMS.map((item) => (
+                  <button key={item.id} type="button" onClick={() => navigateTo({ type: 'vertical', id: item.id })} className={`py-2.5 text-left text-sm font-medium transition-colors ${shell.mobileText}`}>
+                    {item.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className={`pt-3 border-t ${shell.divider}`}>
+              <button
+                type="button"
+                onClick={() => navigateTo({ type: 'work' })}
+                className={`w-full py-2 text-left text-sm font-medium transition-colors ${shell.mobileText}`}
+              >
+                Work
+              </button>
             </div>
 
             <div className={`pt-3 border-t ${shell.divider}`}>
@@ -538,6 +597,13 @@ export default function Navbar({
                 </button>
                 <button
                   type="button"
+                  onClick={() => navigateTo({ type: 'tools' })}
+                  className={`py-2 text-left text-sm font-medium ${shell.mobileText}`}
+                >
+                  Tools
+                </button>
+                <button
+                  type="button"
                   onClick={() => navigateTo({ type: 'newsroom' })}
                   className={`py-2 text-left text-sm font-medium ${shell.mobileText}`}
                 >
@@ -558,7 +624,7 @@ export default function Navbar({
                 type="button"
                 onClick={() => {
                   setMobileOpen(false);
-                  onOpenBooking('Platform Demo');
+                  onOpenBooking('Project Consultation');
                 }}
                 className={`w-full py-3 px-5 text-sm font-semibold rounded-full cursor-pointer ${
                   dark

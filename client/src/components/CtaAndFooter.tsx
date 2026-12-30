@@ -16,10 +16,7 @@ interface CtaAndFooterProps {
   onOpenLegal: (docKey: 'privacy' | 'terms' | 'cookies') => void;
 }
 
-const PLATFORM_OPTIONS = [
-  'Unified Inbox / WhatsApp API',
-  'Supportix / VoiceX / FileGPT',
-];
+const EXTRA_OPTIONS = ['AI, Cloud & Emerging Technologies'];
 
 export default function CtaAndFooter({
   showCtaSection = true,
@@ -36,7 +33,7 @@ export default function CtaAndFooter({
   const [message, setMessage] = useState('');
   const { services, contact } = useCms();
   const interestOptions = useMemo(
-    () => [...services.map((service) => service.title), ...PLATFORM_OPTIONS],
+    () => [...services.map((service) => service.title), ...EXTRA_OPTIONS],
     [services]
   );
 
@@ -125,14 +122,11 @@ export default function CtaAndFooter({
         <section
           id="contact"
           ref={ctaRef}
-          className="py-24 md:py-32 border-b border-white/10 scroll-mt-20"
+          className="home-section scroll-mt-20 border-b border-white/10"
         >
           <div className="max-w-[1280px] mx-auto px-6 md:px-10">
             {/* Intro */}
             <div className="max-w-4xl">
-              <p className="cta-reveal text-xs font-medium tracking-[0.16em] text-[#B9EF82] uppercase mb-4">
-                Start a Project
-              </p>
               <h2
                 className="cta-reveal font-bold tracking-[-0.025em] leading-[1.04] text-white mb-6"
                 style={{ fontSize: 'clamp(2.4rem, 4.6vw, 3.9rem)' }}
@@ -143,18 +137,16 @@ export default function CtaAndFooter({
                 </span>
               </h2>
               <p className="cta-reveal text-base md:text-lg text-white/60 leading-relaxed max-w-2xl mb-9">
-                Whether you are launching a new digital product, deploying WhatsApp and AI
-                workflows, or aligning creative and growth campaigns, our team is ready to
-                scope your next milestone.
+                Whether you need a custom CRM or ERP, a website or mobile app, or a marketing and media team to grow your brand, we are ready to scope your next milestone.
               </p>
 
               <div className="cta-reveal flex flex-wrap items-center gap-4">
                 <button
                   type="button"
-                  onClick={() => onOpenBooking('Platform Walkthrough')}
+                  onClick={() => onOpenBooking('Project Consultation')}
                   className="inline-flex items-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full bg-[#B9EF82] text-[#151818] text-sm font-semibold hover:bg-[#a9e46d] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <span>Schedule Discovery Call</span>
+                  <span>Book a discovery call</span>
                   <span className="w-8 h-8 rounded-full bg-[#101312] text-white flex items-center justify-center">
                     <ArrowRight className="w-4 h-4" />
                   </span>
@@ -408,7 +400,7 @@ export default function CtaAndFooter({
       <footer className="py-16 text-sm text-white/45">
         <div className="max-w-[1280px] mx-auto px-6 md:px-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-14 border-b border-white/10">
-            <div className="lg:col-span-4 space-y-4">
+            <div className="lg:col-span-3 space-y-4">
               <img
                 src={acticosLogoLight}
                 alt="Acticos Infotech LLP"
@@ -425,15 +417,6 @@ export default function CtaAndFooter({
                 Company
               </div>
               <ul className="space-y-2">
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate({ type: 'home' })}
-                    className="hover:text-white transition-colors cursor-pointer"
-                  >
-                    Home
-                  </button>
-                </li>
                 <li>
                   <button
                     type="button"
@@ -479,6 +462,32 @@ export default function CtaAndFooter({
                     Newsroom
                   </button>
                 </li>
+              </ul>
+            </div>
+
+            <div className="lg:col-span-2 space-y-3">
+              <div className="font-mono text-xs uppercase tracking-wider text-white/35">
+                Explore
+              </div>
+              <ul className="space-y-2">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ type: 'work' })}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    Work
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ type: 'tools' })}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    Tools
+                  </button>
+                </li>
                 <li>
                   <button
                     type="button"
@@ -493,10 +502,10 @@ export default function CtaAndFooter({
 
             <div className="lg:col-span-2 space-y-3">
               <div className="font-mono text-xs uppercase tracking-wider text-white/35">
-                Services
+                Marketing &amp; Media
               </div>
               <ul className="space-y-2">
-                {services.map((service) => (
+                {services.filter((s) => ['digital-marketing','social-media-creative','media-production'].includes(s.id)).map((service) => (
                   <li key={service.id}>
                     <button
                       type="button"
@@ -510,48 +519,25 @@ export default function CtaAndFooter({
               </ul>
             </div>
 
-            <div className="lg:col-span-2 space-y-3">
+            <div className="lg:col-span-3 space-y-3">
               <div className="font-mono text-xs uppercase tracking-wider text-white/35">
-                Platform
+                Software &amp; Development
               </div>
               <ul className="space-y-2">
-                {[
-                  'WhatsApp Business API',
-                  'SMS & RCS',
-                  'Unified Inbox',
-                  'Workflow Intelligence',
-                ].map((item) => (
-                  <li key={item}>
+                {services.filter((s) => ['custom-crm-development','erp-software-development','business-automation-integrations','website-web-app-development','mobile-app-development'].includes(s.id)).map((service) => (
+                  <li key={service.id}>
                     <button
                       type="button"
-                      onClick={() => onOpenBooking(item)}
+                      onClick={() => onNavigate({ type: 'vertical', id: service.id })}
                       className="hover:text-white transition-colors text-left cursor-pointer"
                     >
-                      {item}
+                      {service.shortTitle}
                     </button>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="lg:col-span-2 space-y-3">
-              <div className="font-mono text-xs uppercase tracking-wider text-white/35">
-                AI Products
-              </div>
-              <ul className="space-y-2">
-                {['Supportix', 'VoiceX', 'FileGPT'].map((product) => (
-                  <li key={product}>
-                    <button
-                      type="button"
-                      onClick={() => onOpenBooking(product)}
-                      className="hover:text-white transition-colors text-left cursor-pointer"
-                    >
-                      {product}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
 
           <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-white/35">

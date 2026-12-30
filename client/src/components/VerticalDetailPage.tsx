@@ -75,7 +75,7 @@ export default function VerticalDetailPage({
             <div className="lg:col-span-6 flex flex-col justify-between py-2">
               <div>
                 <div className="vp-reveal font-mono text-xs text-[#B9EF82] tabular-nums mb-3">
-                  Service {vertical.index} · Platform Practice
+                  Service {vertical.index} · Service
                 </div>
                 <h1
                   className="vp-reveal font-bold tracking-[-0.03em] leading-[1.06] text-white mb-4"

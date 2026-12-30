@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion } from 'motion/react';
@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import {
   HERO_STUDIO_IMAGE,
-  PLATFORM_MODULES,
   PageRoute,
   VERTICALS,
 } from '../data/acticosData';
@@ -30,25 +29,103 @@ interface BookDemoPageProps {
 }
 
 const DEMO_TRACKS = [
-  'Platform & Unified Inbox',
-  'Supportix / VoiceX / FileGPT',
-  'Digital Marketing & Growth',
-  'Social Media & Creative Studio',
-  'CRM, ERP & Business Automation',
-  'Software, Website & App Development',
+  'Digital Marketing and Growth',
+  'Social Media Management & Creative Studio',
+  'Media Production & Digital Broadcast',
+  'Custom CRM Development',
+  'ERP Software Development',
+  'Business Automation & Integrations',
+  'Website & Web App Development',
+  'Mobile App Development',
   'AI, Cloud & Emerging Technologies',
-  'Media Production & Broadcasting',
+  'Supportix / VoiceX / FileGPT',
 ];
 
-const DEMO_DAYS = [
-  { id: 'tue', day: 'Tue', date: '02 Dec', label: 'Tuesday, 2 Dec' },
-  { id: 'wed', day: 'Wed', date: '03 Dec', label: 'Wednesday, 3 Dec' },
-  { id: 'thu', day: 'Thu', date: '04 Dec', label: 'Thursday, 4 Dec' },
-  { id: 'fri', day: 'Fri', date: '05 Dec', label: 'Friday, 5 Dec' },
-  { id: 'mon', day: 'Mon', date: '08 Dec', label: 'Monday, 8 Dec' },
-];
+interface DemoDayOption {
+  id: string;
+  day: string;
+  date: string;
+  label: string;
+}
 
-const DEMO_TIMES = ['11:00 AM IST', '02:30 PM IST', '04:30 PM IST', '06:00 PM IST'];
+function getIstDateParts(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return {
+    year: Number(values.year),
+    month: Number(values.month),
+    day: Number(values.day),
+  };
+}
+
+function buildDemoDays(): DemoDayOption[] {
+  const { year, month, day } = getIstDateParts();
+  const cursor = new Date(Date.UTC(year, month - 1, day + 1, 12));
+  const days: DemoDayOption[] = [];
+
+  while (days.length < 5) {
+    const weekday = cursor.getUTCDay();
+    if (weekday !== 0 && weekday !== 6) {
+      days.push({
+        id: cursor.toISOString().slice(0, 10),
+        day: new Intl.DateTimeFormat('en-US', {
+          weekday: 'short',
+          timeZone: 'UTC',
+        }).format(cursor),
+        date: new Intl.DateTimeFormat('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          timeZone: 'UTC',
+        }).format(cursor),
+        label: new Intl.DateTimeFormat('en-GB', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'short',
+          timeZone: 'UTC',
+        }).format(cursor),
+      });
+    }
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+
+  return days;
+}
+
+function formatTimeSlot(totalMinutes: number) {
+  const hours24 = Math.floor(totalMinutes / 60) % 24;
+  const minutes = totalMinutes % 60;
+  const suffix = hours24 >= 12 ? 'PM' : 'AM';
+  const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+  return `${String(hours12).padStart(2, '0')}:${String(minutes).padStart(2, '0')} ${suffix} IST`;
+}
+
+function buildDemoTimes(): string[] {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const nowMinutes = Number(values.hour) * 60 + Number(values.minute);
+
+  let cursor = Math.ceil((nowMinutes + 60) / 30) * 30;
+  if (cursor > 18 * 60) cursor = 10 * 60;
+
+  const slots: number[] = [];
+  while (slots.length < 4) {
+    if (cursor > 18 * 60) cursor = 10 * 60;
+    slots.push(cursor);
+    cursor += 90;
+  }
+
+  return slots.sort((a, b) => a - b).map(formatTimeSlot);
+}
 
 const VOLUME_OPTIONS = [
   '1 – 10 team seats',
@@ -68,7 +145,7 @@ const DEMO_FAQS = [
   },
   {
     q: 'Do you assist with Meta WhatsApp Business API and TRAI DLT onboarding?',
-    a: 'Yes. Our messaging engineering team manages WABA verification, DLT entity/template approvals, and 90-second SMS/RCS failover setup as part of platform onboarding.',
+    a: 'Yes. Our messaging engineering team manages WABA verification, DLT entity/template approvals, and 90-second SMS/RCS failover setup as part of onboarding.',
   },
   {
     q: 'Is FileGPT and Supportix data isolated per client?',
@@ -80,11 +157,14 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
   const pageRef = useRef<HTMLDivElement>(null);
   const { contact } = useCms();
 
+  const [activeModuleId, setActiveModuleId] = useState('crm');
   const [selectedTrack, setSelectedTrack] = useState<string>(() =>
-    initialTopic && initialTopic !== 'Platform Demo' ? initialTopic : DEMO_TRACKS[0]
+    initialTopic && !['Platform Demo','Project Consultation'].includes(initialTopic) ? initialTopic : DEMO_TRACKS[0]
   );
-  const [selectedDayId, setSelectedDayId] = useState<string>(DEMO_DAYS[0].id);
-  const [selectedTime, setSelectedTime] = useState<string>(DEMO_TIMES[1]);
+  const demoDays = useMemo(() => buildDemoDays(), []);
+  const demoTimes = useMemo(() => buildDemoTimes(), []);
+  const [selectedDayId, setSelectedDayId] = useState<string>(() => demoDays[0].id);
+  const [selectedTime, setSelectedTime] = useState<string>(() => demoTimes[0]);
   const [teamScale, setTeamScale] = useState<string>(VOLUME_OPTIONS[1]);
   const [fullName, setFullName] = useState('');
   const [workEmail, setWorkEmail] = useState('');
@@ -95,11 +175,10 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
 
-  const [activeModuleId, setActiveModuleId] = useState(PLATFORM_MODULES[0].id);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
   useEffect(() => {
-    if (initialTopic && initialTopic !== 'Platform Demo') {
+    if (initialTopic && !['Platform Demo','Project Consultation'].includes(initialTopic)) {
       setSelectedTrack(initialTopic);
     } else {
       setSelectedTrack(DEMO_TRACKS[0]);
@@ -138,9 +217,13 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
     return () => ctx.revert();
   }, []);
 
-  const selectedDayObj = DEMO_DAYS.find((d) => d.id === selectedDayId) ?? DEMO_DAYS[0];
-  const activeModule =
-    PLATFORM_MODULES.find((m) => m.id === activeModuleId) ?? PLATFORM_MODULES[0];
+  const selectedDayObj = demoDays.find((d) => d.id === selectedDayId) ?? demoDays[0];
+  const previewModules = [
+    { id:'crm', category:'Software', title:'Custom CRM & ERP', summary:'See how we plan and build systems around your workflow.', latencyOrSpec:'Live walkthrough', capabilities:['Lead pipelines','Operations dashboards','Role-based access'] },
+    { id:'web', category:'Build', title:'Websites & Mobile Apps', summary:'Review delivery approach, timelines, and support for web and mobile products.', latencyOrSpec:'Project plan', capabilities:['Web apps','Mobile apps','Integrations'] },
+    { id:'growth', category:'Growth', title:'Marketing & Media', summary:'Understand how we connect campaigns, content, and reporting.', latencyOrSpec:'Growth plan', capabilities:['Performance marketing','Creative studio','Media production'] },
+  ];
+  const activeModule = useMemo(() => previewModules.find(m=>m.id===activeModuleId) ?? previewModules[0], [activeModuleId]);
 
   const trackOptions = DEMO_TRACKS.includes(selectedTrack)
     ? DEMO_TRACKS
@@ -234,7 +317,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                   },
                   {
                     step: '02',
-                    title: 'Live Platform & AI Sandbox',
+                    title: 'Live Service Walkthrough',
                     detail: 'Test real routing rules, voice transcripts, and document citations.',
                   },
                   {
@@ -438,7 +521,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                      {DEMO_DAYS.map((d) => {
+                      {demoDays.map((d) => {
                         const active = d.id === selectedDayId;
                         return (
                           <button
@@ -461,7 +544,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {DEMO_TIMES.map((time) => {
+                      {demoTimes.map((time) => {
                         const active = time === selectedTime;
                         return (
                           <button
@@ -655,26 +738,18 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
 
           <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
-              {PLATFORM_MODULES.map((mod) => {
-                const active = mod.id === activeModule.id;
+              {previewModules.map((mod) => {
+                const isActive = activeModule.id === mod.id;
                 return (
                   <button
                     key={mod.id}
                     type="button"
                     onClick={() => setActiveModuleId(mod.id)}
-                    className={`demo-scroll-card p-4 rounded-xl border text-left transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-[#0F1420] border-[#B8F135]/60 text-white'
-                        : 'bg-transparent border-white/10 text-white/55 hover:bg-white/5'
-                    }`}
+                    className={`text-left p-5 rounded-2xl border transition-all duration-200 ${isActive ? 'bg-[#B9EF82]/[0.08] border-[#B9EF82]/40' : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.05] hover:border-white/20'}`}
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="font-semibold text-sm">{mod.title}</span>
-                      <span className="font-mono text-[11px] text-[#B8F135]">
-                        {mod.latencyOrSpec}
-                      </span>
-                    </div>
-                    <div className="text-xs text-white/40 mt-1">{mod.category}</div>
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-[#B9EF82] mb-2">{mod.category}</div>
+                    <div className="text-base font-semibold text-white mb-1.5">{mod.title}</div>
+                    <div className="text-xs text-white/45 leading-relaxed">{mod.summary}</div>
                   </button>
                 );
               })}
@@ -713,7 +788,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-                {activeModule.capabilities.map((cap, idx) => (
+                {activeModule.capabilities.map((cap: string, idx: number) => (
                   <div
                     key={cap}
                     className="p-4 rounded-xl bg-[#080B12] border border-white/10 space-y-1.5"

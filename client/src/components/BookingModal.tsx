@@ -21,7 +21,7 @@ export function BookingModal({ isOpen, initialTopic, onClose }: BookingModalProp
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    setTopic(initialTopic || 'Platform Demo');
+    setTopic(initialTopic || 'Project Consultation');
     setSubmitted(false);
     setError(null);
   }, [initialTopic, isOpen]);

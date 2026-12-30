@@ -22,16 +22,23 @@ import vinayPawarPhoto from '../assets/Team Images/Vinay Pawar.jpeg';
 export type ServiceId =
   | 'digital-marketing'
   | 'social-media-creative'
+  | 'media-production'
+  | 'custom-crm-development'
+  | 'erp-software-development'
+  | 'business-automation-integrations'
+  | 'website-web-app-development'
+  | 'mobile-app-development'
   | 'crm-erp-automation'
   | 'software-development'
-  | 'ai-cloud'
-  | 'media-production';
+  | 'ai-cloud';
 
 export type PageRoute =
   | { type: 'home' }
   | { type: 'vertical'; id: string }
   | { type: 'company'; id: 'about' | 'certificates' | 'contact' | 'team' | 'careers' }
   | { type: 'newsroom' }
+  | { type: 'tools' }
+  | { type: 'work' }
   | { type: 'demo'; topic?: string }
   | { type: 'admin' };
 
@@ -152,15 +159,16 @@ export const VERTICALS: VerticalItem[] = [
   {
     id: 'digital-marketing',
     index: '01',
-    title: 'Digital Marketing & Growth',
+    title: 'Digital Marketing and Growth',
     shortTitle: 'Digital Marketing',
     tagline: 'Turn online reach into measurable leads and sales.',
     description:
       'Search visibility, paid campaigns, and lifecycle marketing run as one growth engine measured against qualified pipeline.',
     heroSummary:
       'We connect SEO, paid media, conversion optimisation, and lifecycle messaging into a single reporting loop, so every channel is judged on pipeline and revenue instead of vanity reach.',
-    image: '/src/assets/images/vertical_marketing_media_1796113751078.jpg',
-    imageAlt: 'Performance marketing studio with campaign dashboards and production lighting',
+    image: '/Images-new/digital%20marketing.png',
+    imageAlt:
+      'Laptop showing a digital marketing analytics dashboard with SEO, paid ads, and lead generation metrics',
     ctaLabel: 'Discuss Digital Marketing',
     metricValue: '3.4x',
     metricLabel: 'Average organic engagement growth within 90 days',
@@ -236,8 +244,9 @@ export const VERTICALS: VerticalItem[] = [
       'Editorial social management, content production, and brand design that make the business unmistakable in the feed.',
     heroSummary:
       'A full in-house studio for social channels, short-form video, photography, and brand systems — planned on a calendar, produced to a standard, and measured on engagement quality rather than posting volume.',
-    image: '/images/digital-marketing.jpg',
-    imageAlt: 'Social media analytics dashboard with connected platform icons and content planning',
+    image: '/Images-new/Social%20Media.png',
+    imageAlt:
+      'Phone showing a social media content grid with a camera and creative planning desk',
     ctaLabel: 'Discuss Social & Creative',
     metricValue: '68%',
     metricLabel: 'Average campaign read rate across email and WhatsApp',
@@ -330,26 +339,110 @@ export const VERTICALS: VerticalItem[] = [
     },
   },
   {
-    id: 'crm-erp-automation',
+    id: 'media-production',
     index: '03',
-    title: 'CRM, ERP & Business Automation',
-    shortTitle: 'CRM & Automation',
-    tagline: 'Streamline sales and operations with custom management software.',
+    title: 'Media Production & Digital Broadcast',
+    shortTitle: 'Media Production',
+    tagline: 'Brand stories told through video and live digital media.',
     description:
-      'Custom CRM, ERP, and workflow automation that replaces spreadsheets with one accountable system of record.',
+      'Film, video, live broadcast, and post-production that turn brand stories into content people actually watch.',
     heroSummary:
-      'We map how sales, operations, and finance actually work, then build the CRM and ERP layer around it — with WhatsApp, payments, approvals, and MIS reporting wired in from day one.',
-    image: '/images/crm.jpg',
-    imageAlt: 'CRM and ERP dashboard with sales, operations, payments, and MIS reporting modules',
-    ctaLabel: 'Discuss CRM & Automation',
+      'From concept and script to shoot, live broadcast, and final cut, our media team produces brand films, product videos, event coverage, and streaming experiences built for every screen.',
+    image: '/images/broadcasting.jpg',
+    imageAlt: 'Live broadcast production setup with cameras, studio lighting, and video monitoring',
+    ctaLabel: 'Discuss Media Production',
+    metricValue: '3 in 1',
+    metricLabel: 'Production, live broadcast, and post-production',
+    deliverables: [
+      'Film & Video Production',
+      'Live Broadcasting',
+      'Post-Production',
+      'Motion Graphics & Animation',
+      'Event & Studio Coverage',
+    ],
+    groups: [
+      {
+        id: 'production',
+        label: 'Film & Video Production',
+        tagline: 'Scripted, shot, and produced around your story.',
+        items: [
+          'Corporate Films',
+          'Brand & Product Videos',
+          'Promotional Campaigns',
+          'Event Coverage',
+          'Testimonial Videos',
+          'Script & Storyboard',
+          'Shoot Planning & Direction',
+        ],
+      },
+      {
+        id: 'live-broadcast',
+        label: 'Live Broadcast & Streaming',
+        tagline: 'Multi-camera coverage delivered live to every screen.',
+        items: [
+          'Live Event Streaming',
+          'Multi-Camera Production',
+          'Conference & Webinar Broadcast',
+          'Studio Production',
+          'Live Switching & Graphics',
+          'Hybrid Event Coverage',
+          'Technical Direction',
+        ],
+      },
+      {
+        id: 'post-production',
+        label: 'Post-Production',
+        tagline: 'A finished cut, mixed, graded, and ready to publish.',
+        items: [
+          'Video Editing',
+          'Colour Grading',
+          'Motion Graphics',
+          'Sound Design & Mixing',
+          'Subtitles & Captions',
+          'Short-Form Cutdowns',
+          'Distribution-Ready Formats',
+        ],
+      },
+    ],
+    stack: [
+      'Multi-Camera Live Production',
+      'Broadcast Streaming Platforms',
+      'Professional Cinema Cameras',
+      'Premiere Pro & After Effects',
+      'DaVinci Resolve Colour',
+    ],
+    caseStudy: {
+      client: 'Media & Broadcast Team',
+      challenge:
+        'Brand stories were spread across disconnected video, social, and live event formats with no consistent production process.',
+      solution:
+        'Built a repeatable production workflow from concept and scripting through shoot, live broadcast, and post-production.',
+      resultMetric: 'One team',
+      resultLabel: 'From concept to final cut',
+    },
+  },
+  {
+    id: 'custom-crm-development',
+    index: '04',
+    title: 'Custom CRM Development',
+    shortTitle: 'Custom CRM',
+    tagline: 'Manage leads, clients, sales and follow-ups in one place.',
+    description:
+      'Custom CRM systems built around how your team actually sells, supports, and follows up — so every lead, conversation, and deal stays visible.',
+    heroSummary:
+      'We design and build CRMs that match your sales process instead of forcing you into a generic tool. From lead capture and assignment to WhatsApp follow-ups, pipelines, and MIS dashboards, your team gets one clear system for customer relationships.',
+    image: '/Images-new/Erp%20Development.png',
+    imageAlt:
+      'Laptop showing a CRM leads dashboard with workflow planning notes',
+    ctaLabel: 'Discuss Custom CRM',
     metricValue: '41%',
-    metricLabel: 'Faster order-to-delivery cycle after CRM rollout',
+    metricLabel: 'Faster lead-to-close cycle after CRM rollout',
     deliverables: [
       'Sales & Lead CRM',
-      'ERP Modules',
-      'HRMS & Payroll',
-      'Workflow Automation',
-      'MIS Dashboards',
+      'Lead Capture & Assignment',
+      'Follow-up & Pipeline Tracking',
+      'WhatsApp, Email & SMS Integration',
+      'MIS & Reporting Dashboards',
     ],
     groups: [
       {
@@ -388,6 +481,47 @@ export const VERTICALS: VerticalItem[] = [
           'Role-Based Access Control',
         ],
       },
+    ],
+    stack: [
+      'Custom CRM Architecture',
+      'Role-Based Access',
+      'WhatsApp Business API',
+      'Payment Gateways',
+      'MIS Dashboards',
+    ],
+    caseStudy: {
+      client: 'Northline Distribution',
+      challenge:
+        'Leads and follow-ups were tracked in spreadsheets, causing missed callbacks and unclear sales ownership.',
+      solution:
+        'Built a custom sales CRM with automated lead assignment, WhatsApp follow-ups, and a single pipeline dashboard for the team.',
+      resultMetric: '41%',
+      resultLabel: 'Faster order-to-delivery cycle within the first quarter',
+    },
+  },
+  {
+    id: 'erp-software-development',
+    index: '05',
+    title: 'ERP Software Development',
+    shortTitle: 'ERP Software',
+    tagline: 'One system for operations, finance, inventory, and people.',
+    description:
+      'Custom ERP software that connects departments, standardises workflows, and gives leadership reliable numbers in real time.',
+    heroSummary:
+      'We build ERP systems around your actual operations — HR, payroll, inventory, accounts, purchases, projects, and assets in one accountable platform. The result is fewer manual handoffs, cleaner data, and decisions based on what is really happening.',
+    image: '/Images-new/Erp-original.png',
+    imageAlt: 'ERP software dashboard with finance, inventory, and operations modules',
+    ctaLabel: 'Discuss ERP Software',
+    metricValue: '1 view',
+    metricLabel: 'Operations, finance, and inventory in one system',
+    deliverables: [
+      'HRMS & Payroll',
+      'Inventory & Accounts',
+      'Purchase & Vendor Management',
+      'Project & Operations Management',
+      'Role-Based Access & MIS',
+    ],
+    groups: [
       {
         id: 'erp-solutions',
         label: 'ERP Solutions',
@@ -405,6 +539,60 @@ export const VERTICALS: VerticalItem[] = [
         ],
       },
       {
+        id: 'erp-controls',
+        label: 'Controls & Reporting',
+        tagline: 'Visibility and permissions built in from day one.',
+        items: [
+          'Role-Based Access Control',
+          'MIS & Reporting Dashboard',
+          'Approval Workflows',
+          'Document & Record Management',
+          'Audit-Friendly Activity Logs',
+          'Multi-Location Operations',
+        ],
+      },
+    ],
+    stack: [
+      'Custom ERP Modules',
+      'PostgreSQL & Cloud',
+      'Role-Based Access',
+      'MIS Dashboards',
+      'Secure Backups',
+    ],
+    caseStudy: {
+      client: 'Northline Distribution',
+      challenge:
+        'Orders, stock, and collections lived in separate spreadsheets, making monthly reporting slow and unreliable.',
+      solution:
+        'Implemented connected ERP modules for inventory, accounts, and operations with a single MIS dashboard for leadership.',
+      resultMetric: '41%',
+      resultLabel: 'Faster order-to-delivery cycle after rollout',
+    },
+  },
+  {
+    id: 'business-automation-integrations',
+    index: '06',
+    title: 'Business Automation & Integrations',
+    shortTitle: 'Automation',
+    tagline: 'Connect your tools and remove repetitive manual work.',
+    description:
+      'Workflow automation and system integrations that move data between your apps, notify the right people, and keep operations running smoothly.',
+    heroSummary:
+      'We connect CRMs, ERPs, websites, WhatsApp, payment gateways, and third-party tools into one reliable workflow. Approvals, alerts, lead assignment, and reporting happen automatically — with the control and visibility your team needs.',
+    image: '/images/ai.jpg',
+    imageAlt: 'Business automation workflow connecting apps, notifications, and dashboards',
+    ctaLabel: 'Discuss Automation',
+    metricValue: '< 90s',
+    metricLabel: 'Typical response time with automated follow-ups',
+    deliverables: [
+      'Workflow Automation',
+      'WhatsApp, Email & SMS Automation',
+      'API & Third-Party Integrations',
+      'Lead Assignment & Notifications',
+      'Reporting Automation',
+    ],
+    groups: [
+      {
         id: 'business-automation',
         label: 'Business Automation',
         tagline: 'Remove manual handoffs without losing control.',
@@ -415,47 +603,60 @@ export const VERTICALS: VerticalItem[] = [
           'Email Automation',
           'Lead Assignment Automation',
           'Reporting Automation',
+          'Approval & Escalation Flows',
+        ],
+      },
+      {
+        id: 'integrations',
+        label: 'Integrations',
+        tagline: 'Make your existing systems work together.',
+        items: [
           'API & Third-Party Integrations',
+          'Payment Gateway Integration',
+          'WhatsApp Business API Integration',
+          'CRM & ERP Integrations',
+          'Website & App Integrations',
+          'Data Sync & Migration',
         ],
       },
     ],
     stack: [
-      'Custom CRM Architecture',
-      'ERP Modules',
+      'APIs & Webhooks',
       'WhatsApp Business API',
       'Payment Gateways',
-      'MIS Dashboards',
+      'Cloud Functions',
+      'Monitoring & Alerts',
     ],
     caseStudy: {
-      client: 'Northline Distribution',
+      client: 'Meridian Retail India',
       challenge:
-        'Orders, stock, and collections tracked across spreadsheets, causing delayed dispatch and unreliable monthly reporting.',
+        'Order updates and follow-ups were handled manually across WhatsApp and spreadsheets, slowing response times.',
       solution:
-        'Built a connected CRM and ERP with automated lead assignment, inventory sync, and a single MIS dashboard for leadership.',
-      resultMetric: '41%',
-      resultLabel: 'Faster order-to-delivery cycle within the first quarter',
+        'Automated lead routing, order notifications, and system integrations across the storefront, CRM, and messaging channels.',
+      resultMetric: '< 90s',
+      resultLabel: 'Average first response after automation',
     },
   },
   {
-    id: 'software-development',
-    index: '04',
-    title: 'Software, Website & Application Development',
-    shortTitle: 'Software & Apps',
-    tagline: 'Build and maintain scalable websites, apps, and custom platforms.',
+    id: 'website-web-app-development',
+    index: '07',
+    title: 'Website & Web App Development',
+    shortTitle: 'Websites & Web Apps',
+    tagline: 'Fast, reliable websites and web applications built to scale.',
     description:
-      'Websites, mobile apps, e-commerce, and enterprise software engineered for production load and long-term maintenance.',
+      'Corporate websites, e-commerce stores, and custom web applications engineered for performance, clarity, and long-term maintenance.',
     heroSummary:
-      'From corporate sites and storefronts to multi-tenant SaaS platforms, we own the architecture, ship the build, and stay accountable for performance, security, and uptime after launch.',
+      'From marketing websites to full web applications and customer portals, we build web products that load fast, look sharp, and are easy to run. Every build is structured for SEO, security, and future growth.',
     image: '/images/software-development.jpg',
-    imageAlt: 'Web and mobile app development workspace with code, design, and cloud deployment',
-    ctaLabel: 'Discuss Software Development',
+    imageAlt: 'Website and web app development workspace with responsive layouts and code',
+    ctaLabel: 'Discuss Web Development',
     metricValue: 'Sub-1.2s',
-    metricLabel: 'Storefront First Contentful Paint across production builds',
+    metricLabel: 'Typical first contentful paint on optimized builds',
     deliverables: [
-      'Website Development',
-      'Mobile Applications',
-      'Custom Software',
-      'E-commerce Platforms',
+      'Corporate & Business Websites',
+      'E-commerce Development',
+      'Custom Web Applications',
+      'Landing Pages & Redesigns',
       'Maintenance & Support',
     ],
     groups: [
@@ -477,33 +678,15 @@ export const VERTICALS: VerticalItem[] = [
         ],
       },
       {
-        id: 'mobile-development',
-        label: 'Mobile Application Development',
-        tagline: 'Native-quality iOS and Android products.',
+        id: 'web-applications',
+        label: 'Web Applications',
+        tagline: 'Custom web software for real business workflows.',
         items: [
-          'Android Applications',
-          'iOS Applications',
-          'Hybrid Applications',
-          'Customer Applications',
-          'Employee Applications',
-          'Beneficiary Applications',
-          'E-commerce Applications',
-          'On-Demand Service Applications',
-          'Sports Applications',
-        ],
-      },
-      {
-        id: 'custom-software',
-        label: 'Custom Software Development',
-        tagline: 'Software for workflows off-the-shelf tools cannot hold.',
-        items: [
-          'Business Management Software',
-          'Desktop Applications',
-          'Enterprise Software',
           'Custom Web Applications',
+          'Customer Portals',
+          'Admin Dashboards',
           'SaaS Product Development',
           'Cloud-Based Applications',
-          'Database Management Systems',
           'API Development',
         ],
       },
@@ -521,40 +704,98 @@ export const VERTICALS: VerticalItem[] = [
           'Vendor Management Systems',
         ],
       },
-      {
-        id: 'maintenance-support',
-        label: 'Maintenance & Support',
-        tagline: 'Monitoring, fixes, and SLA-backed uptime.',
-        items: [
-          'Software Maintenance',
-          'Website Maintenance',
-          'Bug Fixing',
-          'Server Management',
-          'Database Management',
-          'Technical Support',
-        ],
-      },
     ],
     stack: [
       'TypeScript',
       'React & Next.js',
-      'React Native',
       'Node.js',
       'PostgreSQL & Cloud',
+      'SEO & Analytics',
     ],
     caseStudy: {
       client: 'Meridian Retail India',
       challenge:
-        'Disconnected storefront checkout and manual WhatsApp order updates caused high support volume and delayed confirmations.',
+        'A slow storefront and disconnected checkout created drop-offs and high support volume.',
       solution:
-        'Built a custom headless storefront integrated with unified messaging and automated courier notifications.',
+        'Built a fast e-commerce web experience with integrated checkout, order tracking, and automated customer updates.',
       resultMetric: '+34%',
       resultLabel: 'Increase in repeat checkout conversion within 90 days',
     },
   },
   {
+    id: 'mobile-app-development',
+    index: '08',
+    title: 'Mobile App Development',
+    shortTitle: 'Mobile Apps',
+    tagline: 'Useful mobile apps for customers, teams, and operations.',
+    description:
+      'Android and iOS applications designed for real-world use — from customer apps and booking flows to internal team tools.',
+    heroSummary:
+      'We design and build mobile apps that are simple to use and reliable in production. Whether you need a customer-facing app, an on-demand service app, or an internal operations app, we handle the product, build, and launch.',
+    image: '/Images-new/mobile%20app.png',
+    imageAlt:
+      'Phone showing a mobile app interface alongside a development workspace and code editor',
+    ctaLabel: 'Discuss Mobile App',
+    metricValue: 'iOS + Android',
+    metricLabel: 'Cross-platform apps built for real users',
+    deliverables: [
+      'Android Applications',
+      'iOS Applications',
+      'Hybrid Applications',
+      'On-Demand & E-commerce Apps',
+      'Support & Maintenance',
+    ],
+    groups: [
+      {
+        id: 'mobile-development',
+        label: 'Mobile Application Development',
+        tagline: 'Native-quality iOS and Android products.',
+        items: [
+          'Android Applications',
+          'iOS Applications',
+          'Hybrid Applications',
+          'Customer Applications',
+          'Employee Applications',
+          'Beneficiary Applications',
+          'E-commerce Applications',
+          'On-Demand Service Applications',
+          'Sports Applications',
+        ],
+      },
+      {
+        id: 'app-support',
+        label: 'Launch & Support',
+        tagline: 'Keep your app stable after release.',
+        items: [
+          'App Store & Play Store Launch',
+          'API Integration',
+          'Push Notifications',
+          'Performance Optimisation',
+          'Bug Fixing',
+          'Ongoing Maintenance',
+        ],
+      },
+    ],
+    stack: [
+      'React Native',
+      'TypeScript',
+      'Node.js APIs',
+      'Cloud Hosting',
+      'Analytics & Crash Monitoring',
+    ],
+    caseStudy: {
+      client: 'Aster Field Services',
+      challenge:
+        'Field teams relied on calls and spreadsheets, making job updates and customer communication slow.',
+      solution:
+        'Delivered a mobile app for job assignment, status updates, and customer notifications connected to the central system.',
+      resultMetric: '2x',
+      resultLabel: 'Faster field update cycle after launch',
+    },
+  },
+  {
     id: 'ai-cloud',
-    index: '05',
+    index: '09',
     title: 'AI, Cloud & Emerging Technologies',
     shortTitle: 'AI & Cloud',
     tagline: 'Future-proof operations with AI tools and secure cloud infrastructure.',
@@ -631,73 +872,6 @@ export const VERTICALS: VerticalItem[] = [
         'Deployed a grounded support assistant on a hardened, monitored cloud environment with tested backup and recovery.',
       resultMetric: '99.95%',
       resultLabel: 'Measured uptime across managed production workloads',
-    },
-  },
-  {
-    id: 'media-production',
-    index: '06',
-    title: 'Media Production & Digital Broadcasting',
-    shortTitle: 'Media Production',
-    tagline: 'Tell brand stories through video production and live digital media.',
-    description:
-      'Film, video, and live broadcast production for corporate communication, sport, and digital-first audiences.',
-    heroSummary:
-      'From script and shoot to multi-camera live streaming and post-production, we produce broadcast-grade media that keeps a brand visible, credible, and consistent.',
-    image: '/images/broadcasting.jpg',
-    imageAlt: 'Live digital broadcasting studio with production camera, stage lighting, and editing suite',
-    ctaLabel: 'Discuss Media Production',
-    metricValue: '4.2x',
-    metricLabel: 'Average watch-through completion on produced video',
-    deliverables: [
-      'Corporate Films',
-      'Advertisement Production',
-      'Event Live Streaming',
-      'Multi-Camera Production',
-      'Post-Production & Editing',
-    ],
-    groups: [
-      {
-        id: 'film-video',
-        label: 'Film & Video Production',
-        tagline: 'Script to screen, produced to broadcast standard.',
-        items: [
-          'Corporate Video Production',
-          'Advertisement Film Production',
-          'Documentary Production',
-          'Video Podcast Production',
-          'YouTube Production',
-          'Digital News & Media Production',
-        ],
-      },
-      {
-        id: 'live-broadcast',
-        label: 'Live Broadcasting & Post-Production',
-        tagline: 'Live coverage and finished edits, delivered fast.',
-        items: [
-          'Event Live Streaming',
-          'Sports Live Streaming',
-          'Multi-Camera Production',
-          'Event Photography & Videography',
-          'Post-Production & Editing',
-          'Sports Highlights & Match Coverage',
-        ],
-      },
-    ],
-    stack: [
-      'Multi-Camera Production',
-      'Live Streaming',
-      'Post-Production',
-      'Motion Graphics',
-      'Event Coverage',
-    ],
-    caseStudy: {
-      client: 'Skyline Sports Network',
-      challenge:
-        'Weekly multi-venue fixtures needed live coverage and same-day highlights without a large in-house production team.',
-      solution:
-        'Built a repeatable multi-camera production kit with live switching, on-site edit, and same-day highlight delivery.',
-      resultMetric: '4.2x',
-      resultLabel: 'Average watch-through completion on published highlights',
     },
   },
 ];
@@ -852,7 +1026,7 @@ export const INBOX_SCENARIOS: InboxScenario[] = [
     inboundTime: '12:04 PM · VoiceX Summary',
     failoverBanner: 'Calendar slot held · Tuesday 3:00 PM IST',
     draftReply:
-      'Hi Neha — thank you for speaking with our desk. Your 30-minute platform walkthrough is confirmed for Tuesday at 3:00 PM IST.',
+      'Hi Neha — thank you for speaking with our desk. Your 30-minute project walkthrough is confirmed for Tuesday at 3:00 PM IST.',
     draftTime: '12:05 PM · WhatsApp Follow-Up',
     systemNote: 'Calendar invite staged · CRM deal created',
     steps: [
