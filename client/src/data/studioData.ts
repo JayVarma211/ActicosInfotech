@@ -182,6 +182,22 @@ export interface WorkProject {
 
 export const WORK_PROJECTS: WorkProject[] = [
   {
+    slug: 'ngo-crm',
+    category: 'NGO & impact operations',
+    title: 'NGO CRM',
+    image: '/Workimages/opt/ngo-crm.png',
+    description:
+      'A purpose-built CRM for NGOs to manage donors, beneficiaries, campaigns, and field activities with clear visibility across programs.',
+    features: [
+      'Donor, volunteer, and beneficiary records in one place',
+      'Donation tracking with receipts and campaign-wise reporting',
+      'Program, outreach, and case management workflows',
+      'Task, follow-up, and field activity coordination',
+      'Impact dashboards and stakeholder-ready reports',
+    ],
+    stack: ['React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Tailwind CSS', 'REST API'],
+  },
+  {
     slug: 'hr-attendance',
     category: 'Workforce management',
     title: 'HR & Attendance',
@@ -212,22 +228,6 @@ export const WORK_PROJECTS: WorkProject[] = [
       'Sales dashboards and management MIS reports',
     ],
     stack: ['Next.js', 'TypeScript', 'NestJS', 'PostgreSQL', 'Redis', 'Tailwind CSS'],
-  },
-  {
-    slug: 'manufacturing-erp',
-    category: 'Manufacturing operations',
-    title: 'Manufacturing ERP',
-    image: '/Workimages/opt/manufacturing-erp.jpg',
-    description:
-      'A connected ERP for production, inventory, purchasing, quality, and finance that gives leadership one reliable view of the factory.',
-    features: [
-      'BOM, production planning, and work-order tracking',
-      'Inventory, warehouse, purchase, and vendor management',
-      'Batch, quality, and dispatch traceability',
-      'Job costing with real-time margin visibility',
-      'GST-ready billing and finance reporting',
-    ],
-    stack: ['React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Prisma', 'Docker'],
   },
   {
     slug: 'sales-department-system',
