@@ -13,6 +13,7 @@ import {
   COMPANY_SIZES,
   READY_SYSTEMS,
   WORK_PROJECTS,
+  type ReadySystem,
 } from '../data/studioData';
 
 interface WorkPageProps {
@@ -31,24 +32,80 @@ function SectionPill({ children }: { children: ReactNode }) {
   );
 }
 
-function ImageSlot({
-  label,
-  badge,
-  badgePosition = 'top',
+function VisitButton({ onClick, label }: { onClick: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-[#151818]/90 px-2 py-1 text-[11px] font-semibold text-[#B9EF82] backdrop-blur-sm transition-colors duration-200 hover:border-[#B9EF82] hover:bg-[#B9EF82] hover:text-[#151818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B9EF82] cursor-pointer"
+    >
+      <span>Visit</span>
+      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+    </button>
+  );
+}
+
+function ProjectPreview({
+  src,
+  title,
   index,
-  className = 'aspect-[16/10]',
+  onVisit,
 }: {
-  label: string;
-  badge?: string;
-  badgePosition?: 'top' | 'bottom';
-  index?: string;
-  className?: string;
+  src: string;
+  title: string;
+  index: string;
+  onVisit: () => void;
 }) {
+  return (
+    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-white/10 bg-[#0E1211]">
+      <img
+        src={src}
+        alt={`${title} dashboard preview`}
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+      />
+      <span className="absolute left-2 top-2 rounded-md border border-white/10 bg-[#151818]/85 px-1.5 py-0.5 font-mono text-[10px] leading-none tracking-[0.1em] text-white/70 tabular-nums backdrop-blur-sm">
+        {index}
+      </span>
+      <div className="absolute right-2 top-2">
+        <VisitButton onClick={onVisit} label={`Visit ${title}`} />
+      </div>
+    </div>
+  );
+}
+
+function SystemPreview({
+  system,
+  onVisit,
+}: {
+  system: ReadySystem;
+  onVisit: () => void;
+}) {
+  if (system.image) {
+    return (
+      <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-white/10 bg-[#0E1211]">
+        <img
+          src={system.image}
+          alt={`${system.title} dashboard preview`}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+        />
+        <div className="absolute right-2 top-2">
+          <VisitButton onClick={onVisit} label={`Visit ${system.title}`} />
+        </div>
+      </div>
+    );
+  }
+
+  const Icon = system.icon;
   return (
     <div
       role="img"
-      aria-label={label}
-      className={`relative w-full overflow-hidden bg-[#151818] ${className}`}
+      aria-label={`${system.title} preview`}
+      className="relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden border-b border-white/10 bg-[#151818]"
     >
       <div
         aria-hidden="true"
@@ -56,32 +113,18 @@ function ImageSlot({
         style={{
           backgroundImage:
             'linear-gradient(to right, rgba(255,255,255,0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.055) 1px, transparent 1px)',
-          backgroundSize: '36px 36px',
+          backgroundSize: '32px 32px',
         }}
       />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(70% 85% at 50% 0%, rgba(185,239,130,0.08) 0%, transparent 72%)',
-        }}
-      />
-      <div className="absolute inset-3 rounded-[14px] border border-white/[0.06]" aria-hidden="true" />
-      {index && (
-        <span className="absolute left-4 top-4 font-mono text-[10px] tracking-[0.14em] text-white/40 tabular-nums">
-          {index}
+      <div className="relative flex flex-col items-center gap-1.5 px-3 text-center">
+        <Icon className="h-7 w-7 text-[#B9EF82]/70" strokeWidth={1.5} aria-hidden="true" />
+        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">
+          {system.category}
         </span>
-      )}
-      {badge && (
-        <span
-          className={`absolute ${
-            badgePosition === 'bottom' ? 'bottom-3 right-3' : 'right-4 top-4'
-          } rounded-full border border-white/10 bg-[#151818]/90 px-2.5 py-0.5 text-[10.5px] font-medium text-[#B9EF82] backdrop-blur-sm`}
-        >
-          {badge}
-        </span>
-      )}
+      </div>
+      <div className="absolute right-2 top-2">
+        <VisitButton onClick={onVisit} label={`Visit ${system.title}`} />
+      </div>
     </div>
   );
 }
@@ -110,14 +153,6 @@ export default function WorkPage({ onNavigate, onOpenBooking }: WorkPageProps) {
             backgroundSize: '56px 56px',
             maskImage: 'linear-gradient(to bottom, black, transparent 85%)',
             WebkitMaskImage: 'linear-gradient(to bottom, black, transparent 85%)',
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[420px] opacity-[0.08]"
-          style={{
-            background:
-              'radial-gradient(55% 100% at 80% 0%, #B9EF82 0%, transparent 70%)',
           }}
         />
 
@@ -199,51 +234,41 @@ export default function WorkPage({ onNavigate, onOpenBooking }: WorkPageProps) {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-4">
             {WORK_PROJECTS.map((project, index) => (
               <article
                 key={project.slug}
-                className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-white/10 bg-[#1B1F1E] transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[#B9EF82]/30"
+                className="group flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#171B1A] transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-[#B9EF82]/30 hover:bg-[#1B1F1E]"
               >
-                {/* Image slot: replace this blank panel with the project screenshot. */}
-                <ImageSlot
-                  label={`Preview image for ${project.title}`}
-                  badge="Custom software"
-                  badgePosition="bottom"
+                <ProjectPreview
+                  src={project.image}
+                  title={project.title}
                   index={String(index + 1).padStart(2, '0')}
-                  className="aspect-[16/10] border-b border-white/10"
+                  onVisit={() => onOpenBooking(`${project.title} walkthrough`)}
                 />
 
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="font-mono text-[9.5px] uppercase tracking-[0.15em] text-[#B9EF82]">
+                <div className="flex flex-1 flex-col p-3.5">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#B9EF82]">
                     {project.category}
                   </div>
-                  <h3 className="mt-1.5 text-lg font-bold tracking-[-0.02em] text-white">
+                  <h3 className="mt-1 text-sm font-semibold leading-snug tracking-[-0.01em] text-white">
                     {project.title}
                   </h3>
-                  <p className="mt-2 text-[13px] leading-5 text-white/60">
+                  <p className="mt-1.5 text-xs leading-5 text-white/55">
                     {project.description}
                   </p>
 
-                  <div className="mt-auto pt-4">
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.stack.slice(0, 5).map((tech) => (
+                  <div className="mt-auto pt-2.5">
+                    <div className="flex flex-wrap gap-1">
+                      {project.stack.slice(0, 3).map((tech) => (
                         <span
                           key={tech}
-                          className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[9.5px] tracking-[0.02em] text-white/65"
+                          className="rounded-full border border-white/10 bg-white/[0.04] px-1.5 py-px font-mono text-[10px] leading-4 tracking-[0.02em] text-white/55"
                         >
                           {tech}
                         </span>
                       ))}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onOpenBooking(`${project.title} walkthrough`)}
-                      className="mt-4 flex w-full items-center justify-between rounded-xl border border-[#B9EF82]/25 bg-[#B9EF82]/[0.08] px-4 py-2.5 text-xs font-semibold text-[#B9EF82] transition-colors duration-200 hover:border-[#B9EF82] hover:bg-[#B9EF82] hover:text-[#151818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B9EF82] cursor-pointer"
-                    >
-                      <span>Visit</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
                   </div>
                 </div>
               </article>
@@ -290,42 +315,31 @@ export default function WorkPage({ onNavigate, onOpenBooking }: WorkPageProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {READY_SYSTEMS.map((system) => {
               const Icon = system.icon;
               return (
                 <article
                   key={system.slug}
-                  className="group flex h-full flex-col overflow-hidden rounded-[20px] border border-white/10 bg-[#1B1F1E] text-left transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[#B9EF82]/35"
+                  className="group flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#171B1A] text-left transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-[#B9EF82]/35 hover:bg-[#1B1F1E]"
                 >
-                  {/* Image slot: replace this blank panel with the system screenshot. */}
                   <div className="relative">
-                    <ImageSlot
-                      label={`Preview image for ${system.title}`}
-                      className="aspect-[16/10] border-b border-white/10"
+                    <SystemPreview
+                      system={system}
+                      onVisit={() => onOpenBooking(`${system.title} system`)}
                     />
-                    <span className="absolute -bottom-5 left-4 flex h-10 w-10 items-center justify-center rounded-xl border border-[#B9EF82]/25 bg-[#151818] text-[#B9EF82] transition-colors duration-200 group-hover:border-[#B9EF82]/50">
-                      <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                    <span className="absolute -bottom-3 left-2.5 flex h-6 w-6 items-center justify-center rounded-md border border-[#B9EF82]/20 bg-[#151818] text-[#B9EF82] transition-colors duration-200 group-hover:border-[#B9EF82]/50">
+                      <Icon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                     </span>
                   </div>
 
-                  <div className="flex flex-1 flex-col px-5 pb-5 pt-8">
-                    <h3 className="text-[1.02rem] font-semibold leading-snug tracking-[-0.01em] text-white">
+                  <div className="flex flex-1 flex-col px-3.5 pb-3.5 pt-5">
+                    <h3 className="text-sm font-semibold leading-snug tracking-[-0.01em] text-white">
                       {system.title}
                     </h3>
-                    <p className="mt-2 text-[13px] leading-5 text-white/58">
+                    <p className="mt-1.5 text-xs leading-5 text-white/55">
                       {system.description}
                     </p>
-                    <div className="mt-auto pt-4">
-                      <button
-                        type="button"
-                        onClick={() => onOpenBooking(`${system.title} system`)}
-                        className="flex w-full items-center justify-between rounded-xl border border-[#B9EF82]/25 bg-[#B9EF82]/[0.08] px-4 py-2.5 text-xs font-semibold text-[#B9EF82] transition-colors duration-200 hover:border-[#B9EF82] hover:bg-[#B9EF82] hover:text-[#151818] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B9EF82] cursor-pointer"
-                      >
-                        <span>Visit</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
                   </div>
                 </article>
               );

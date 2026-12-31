@@ -177,6 +177,7 @@ export interface WorkProject {
   description: string;
   features: string[];
   stack: string[];
+  image: string;
 }
 
 export const WORK_PROJECTS: WorkProject[] = [
@@ -184,6 +185,7 @@ export const WORK_PROJECTS: WorkProject[] = [
     slug: 'hr-attendance',
     category: 'Workforce management',
     title: 'HR & Attendance',
+    image: '/Workimages/opt/hr-attendance.jpg',
     description:
       'An end-to-end people system for employee records, attendance, leave, shifts, and payroll-ready reporting across teams and locations.',
     features: [
@@ -199,6 +201,7 @@ export const WORK_PROJECTS: WorkProject[] = [
     slug: 'lead-crm',
     category: 'Sales & CRM',
     title: 'Lead CRM',
+    image: '/Workimages/opt/lead-crm.jpg',
     description:
       'A lead-to-order CRM that keeps every enquiry, follow-up, quotation, and conversation visible to the entire sales team.',
     features: [
@@ -214,6 +217,7 @@ export const WORK_PROJECTS: WorkProject[] = [
     slug: 'manufacturing-erp',
     category: 'Manufacturing operations',
     title: 'Manufacturing ERP',
+    image: '/Workimages/opt/manufacturing-erp.jpg',
     description:
       'A connected ERP for production, inventory, purchasing, quality, and finance that gives leadership one reliable view of the factory.',
     features: [
@@ -229,6 +233,7 @@ export const WORK_PROJECTS: WorkProject[] = [
     slug: 'sales-department-system',
     category: 'Sales operations',
     title: 'Sales Department System',
+    image: '/Workimages/opt/sales-department.jpg',
     description:
       'A structured sales workspace that connects enquiries, quotations, orders, targets, and collections from first contact to closed order.',
     features: [
@@ -248,6 +253,7 @@ export interface ReadySystem {
   title: string;
   description: string;
   icon: LucideIcon;
+  image?: string;
 }
 
 export const READY_SYSTEMS: ReadySystem[] = [
@@ -255,6 +261,7 @@ export const READY_SYSTEMS: ReadySystem[] = [
     slug: 'dental-wellness-clinics',
     category: 'Healthcare',
     title: 'Dental & Wellness Clinics',
+    image: '/Workimages/opt/dental-clinics.jpg',
     description:
       'Scheduling, patient histories, treatment notes, and everyday billing for single or multi-location practices.',
     icon: Activity,
@@ -263,6 +270,7 @@ export const READY_SYSTEMS: ReadySystem[] = [
     slug: 'coaching-education-centres',
     category: 'Education',
     title: 'Coaching & Education Centres',
+    image: '/Workimages/opt/coaching-education.jpg',
     description:
       'Batch planning, student records, fee collection, attendance, and parent updates in one academic workspace.',
     icon: BookOpen,
@@ -271,6 +279,7 @@ export const READY_SYSTEMS: ReadySystem[] = [
     slug: 'property-real-estate-teams',
     category: 'Real estate',
     title: 'Property & Real Estate Teams',
+    image: '/Workimages/opt/real-estate.jpg',
     description:
       'Track enquiries, site visits, unit availability, bookings, and payment schedules from one pipeline.',
     icon: Home,
@@ -279,6 +288,7 @@ export const READY_SYSTEMS: ReadySystem[] = [
     slug: 'workshops-field-service',
     category: 'Service operations',
     title: 'Workshops & Field Service',
+    image: '/Workimages/opt/workshops-field-service.jpg',
     description:
       'Job cards, technician scheduling, spare-part tracking, AMC contracts, and service invoices.',
     icon: Wrench,
@@ -287,6 +297,7 @@ export const READY_SYSTEMS: ReadySystem[] = [
     slug: 'd2c-multi-store-retail',
     category: 'Retail & commerce',
     title: 'D2C Brands & Multi-Store Retail',
+    image: '/Workimages/opt/d2c-retail.jpg',
     description:
       'Unified billing, stock visibility, purchase planning, and order dispatch across outlets and channels.',
     icon: ShoppingBag,
@@ -295,6 +306,7 @@ export const READY_SYSTEMS: ReadySystem[] = [
     slug: 'cafes-cloud-kitchens-dining',
     category: 'Food & hospitality',
     title: 'Cafés, Cloud Kitchens & Dining',
+    image: '/Workimages/opt/cafes-dining.jpg',
     description:
       'Table orders, kitchen tickets, takeaway menus, stock consumption, and daily close-up summaries.',
     icon: Utensils,
@@ -303,6 +315,7 @@ export const READY_SYSTEMS: ReadySystem[] = [
     slug: 'fleet-transport-operators',
     category: 'Logistics',
     title: 'Fleet & Transport Operators',
+    image: '/Workimages/opt/fleet-transport.jpg',
     description:
       'Vehicle schedules, trip expenses, driver records, delivery proofs, and customer billing in one place.',
     icon: Truck,
@@ -311,6 +324,7 @@ export const READY_SYSTEMS: ReadySystem[] = [
     slug: 'staffing-talent-partners',
     category: 'Staffing',
     title: 'Staffing & Talent Partners',
+    image: '/Workimages/opt/staffing-talent.jpg',
     description:
       'Requisition tracking, candidate pipelines, interview feedback, offer rollouts, and placement billing.',
     icon: Users,
@@ -319,6 +333,7 @@ export const READY_SYSTEMS: ReadySystem[] = [
     slug: 'lending-credit-teams',
     category: 'Financial services',
     title: 'Lending & Credit Teams',
+    image: '/Workimages/opt/lending-credit.jpg',
     description:
       'Loan applications, document checks, approval stages, repayment schedules, and collection follow-ups.',
     icon: Wallet,
@@ -327,6 +342,7 @@ export const READY_SYSTEMS: ReadySystem[] = [
     slug: 'salons-spas-fitness-studios',
     category: 'Beauty & wellness',
     title: 'Salons, Spas & Fitness Studios',
+    image: '/Workimages/opt/salons-spa-fitness.jpg',
     description:
       'Memberships, appointment books, service packages, therapist rosters, and renewal reminders.',
     icon: Dumbbell,
@@ -335,6 +351,7 @@ export const READY_SYSTEMS: ReadySystem[] = [
     slug: 'exhibitions-event-agencies',
     category: 'Events & media',
     title: 'Exhibitions & Event Agencies',
+    image: '/Workimages/opt/exhibitions-events.jpg',
     description:
       'Exhibitor lists, stall allocations, schedules, crew assignments, and post-event settlement reports.',
     icon: CalendarDays,
@@ -343,6 +360,7 @@ export const READY_SYSTEMS: ReadySystem[] = [
     slug: 'agri-trade-distribution',
     category: 'Agri & distribution',
     title: 'Agri Trade & Distribution',
+    image: '/Workimages/opt/agri-trade.jpg',
     description:
       'Crop lots, weighbridge entries, farmer ledgers, grading, dispatch, and seasonal settlement records.',
     icon: Package,

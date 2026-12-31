@@ -80,7 +80,7 @@ export interface ContactSettings {
 
 export const DEFAULT_CONTACT_SETTINGS: ContactSettings = {
   companyName: 'Acticos Infotech',
-  email: 'sales@acticosinfotech.com',
+  email: 'acticosinfotech@gmail.com',
   phone: '+91 99303 44130',
   phoneHours: 'Mon – Fri, 10:00 – 19:00 IST',
   whatsapp: '+91 99303 44130',

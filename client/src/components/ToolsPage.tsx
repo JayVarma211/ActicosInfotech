@@ -11,23 +11,21 @@ function ToolCard({ tool }: { tool: ToolItem }) {
   const Icon = tool.icon;
 
   return (
-    <article
-      className="group flex h-full min-w-0 flex-col rounded-[20px] border border-white/10 bg-[#1B1F1E] p-6 transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-[#B9EF82]/35 hover:bg-[#1F2422]"
-    >
-      <div className="flex items-start gap-4">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#B9EF82]/20 bg-[#B9EF82]/10 text-[#B9EF82]">
-          <Icon className="h-5 w-5" />
+    <article className="group flex h-full min-w-0 flex-col rounded-xl border border-white/10 bg-[#171B1A] p-4 transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-[#B9EF82]/35 hover:bg-[#1B1F1E]">
+      <div className="flex items-start gap-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#B9EF82]/20 bg-[#B9EF82]/10 text-[#B9EF82]">
+          <Icon className="h-4 w-4" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#B9EF82]">
+          <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#B9EF82]">
             {tool.category}
           </div>
-          <h3 className="mt-1.5 text-[1.1rem] font-semibold leading-snug tracking-[-0.01em] text-white">
+          <h3 className="mt-1 text-sm font-semibold leading-snug tracking-[-0.01em] text-white sm:min-h-[2.35rem]">
             {tool.title}
           </h3>
-          <p className="mt-2 text-[15px] leading-7 text-white/60">{tool.description}</p>
         </div>
       </div>
+      <p className="mt-2 text-xs leading-5 text-white/55">{tool.description}</p>
     </article>
   );
 }
@@ -36,15 +34,6 @@ export default function ToolsPage({ onNavigate }: ToolsPageProps) {
   return (
     <div className="bg-[#101312] text-white">
       <section className="relative overflow-hidden border-b border-white/10 bg-[#151818] pb-14 pt-8 md:pb-16 md:pt-10">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[420px] opacity-[0.08]"
-          style={{
-            background:
-              'radial-gradient(55% 100% at 80% 0%, #B9EF82 0%, transparent 70%)',
-          }}
-        />
-
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
@@ -91,17 +80,15 @@ export default function ToolsPage({ onNavigate }: ToolsPageProps) {
         {TOOL_CATEGORIES.map((category, index) => {
           const items = TOOLS.filter((tool) => tool.category === category.name);
           const gridClass =
-            category.name === 'Business'
-              ? 'grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4'
-              : 'grid grid-cols-1 gap-5 md:grid-cols-3';
+            'grid auto-rows-fr grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
 
           return (
             <section
               key={category.name}
               id={category.slug}
-              className={`scroll-mt-28 ${index === 0 ? '' : 'mt-16 md:mt-20'}`}
+              className={`scroll-mt-28 ${index === 0 ? '' : 'mt-12 md:mt-14'}`}
             >
-              <div className="mb-6 flex items-end justify-between gap-4 border-b border-white/10 pb-4">
+              <div className="mb-5 flex items-end justify-between gap-4 border-b border-white/10 pb-3">
                 <h2 className="text-2xl font-bold tracking-[-0.02em] text-white md:text-[1.75rem]">
                   {category.name}
                 </h2>

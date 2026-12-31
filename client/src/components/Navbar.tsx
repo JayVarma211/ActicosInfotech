@@ -56,6 +56,8 @@ export default function Navbar({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<DropdownId | null>(null);
   const navRef = useRef<HTMLElement>(null);
+  const lockScrollY = useRef(0);
+  const skipRestoreRef = useRef(false);
 
   const marketingActive = currentRoute.type === 'vertical' && MARKETING_ITEMS.some((i) => i.id === currentRoute.id);
   const softwareActive = currentRoute.type === 'vertical' && SOFTWARE_ITEMS.some((i) => i.id === currentRoute.id);
@@ -89,7 +91,48 @@ export default function Navbar({
     };
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    lockScrollY.current = window.scrollY;
+    const { body, documentElement } = document;
+    const previous = {
+      bodyOverflow: body.style.overflow,
+      bodyPosition: body.style.position,
+      bodyTop: body.style.top,
+      bodyWidth: body.style.width,
+      htmlOverflow: documentElement.style.overflow,
+    };
+
+    documentElement.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    body.style.position = 'fixed';
+    body.style.top = `-${lockScrollY.current}px`;
+    body.style.width = '100%';
+
+    return () => {
+      documentElement.style.overflow = previous.htmlOverflow;
+      body.style.overflow = previous.bodyOverflow;
+      body.style.position = previous.bodyPosition;
+      body.style.top = previous.bodyTop;
+      body.style.width = previous.bodyWidth;
+      if (!skipRestoreRef.current) {
+        window.scrollTo(0, lockScrollY.current);
+      }
+      skipRestoreRef.current = false;
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth >= 768) setMobileOpen(false);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
   const navigateTo = (route: PageRoute) => {
+    skipRestoreRef.current = true;
     setOpenDropdown(null);
     setMobileOpen(false);
     onNavigate(route);
@@ -138,10 +181,11 @@ export default function Navbar({
       };
 
   return (
-    <header
-      ref={navRef}
-      className={`sticky top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 border-b ${shell.header}`}
-    >
+    <>
+      <header
+        ref={navRef}
+        className={`${mobileOpen ? 'fixed inset-x-0' : 'sticky'} top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 border-b ${shell.header}`}
+      >
       <div className="max-w-[1280px] mx-auto px-6 md:px-10 h-20 flex items-center justify-between gap-8">
         {/* Zone 1: Acticos brand logo */}
         <a
@@ -507,137 +551,162 @@ export default function Navbar({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className={`md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border transition-colors cursor-pointer ${
+            aria-controls="mobile-navigation"
+            className={`md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border transition-colors cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 ${
               dark
-                ? 'border-white/15 text-white hover:bg-white/5'
-                : 'border-slate-900/10 text-[#0B0F17] hover:bg-slate-900/5'
-            }`}
+                ? 'border-white/15 text-white hover:bg-white/5 focus-visible:outline-[#B9EF82]'
+                : 'border-slate-900/10 text-[#0B0F17] hover:bg-slate-900/5 focus-visible:outline-[#B8F135]'
+            } ${mobileOpen ? (dark ? 'bg-white/10' : 'bg-slate-900/5') : ''}`}
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
+      </header>
 
       {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className={`md:hidden border-t px-6 py-5 space-y-4 max-h-[80vh] overflow-y-auto ${shell.mobileShell}`}
-          >
-            <div>
-              <div className={`font-mono text-[11px] uppercase tracking-wider mb-2 ${shell.panelLabel}`}>Marketing &amp; Media</div>
-              <div className="grid grid-cols-1 gap-1">
-                {MARKETING_ITEMS.map((item) => (
-                  <button key={item.id} type="button" onClick={() => navigateTo({ type: 'vertical', id: item.id })} className={`py-2.5 text-left text-sm font-medium transition-colors ${shell.mobileText}`}>
-                    {item.title}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className={`pt-3 border-t ${shell.divider}`}>
-              <div className={`font-mono text-[11px] uppercase tracking-wider mb-2 ${shell.panelLabel}`}>Software &amp; Development</div>
-              <div className="grid grid-cols-1 gap-1">
-                {SOFTWARE_ITEMS.map((item) => (
-                  <button key={item.id} type="button" onClick={() => navigateTo({ type: 'vertical', id: item.id })} className={`py-2.5 text-left text-sm font-medium transition-colors ${shell.mobileText}`}>
-                    {item.title}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className={`pt-3 border-t ${shell.divider}`}>
-              <button
-                type="button"
-                onClick={() => navigateTo({ type: 'work' })}
-                className={`w-full py-2 text-left text-sm font-medium transition-colors ${shell.mobileText}`}
-              >
-                Work
-              </button>
-            </div>
-
-            <div className={`pt-3 border-t ${shell.divider}`}>
+          <>
+            <motion.div
+              key="mobile-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden"
+              onClick={() => setMobileOpen(false)}
+              aria-hidden="true"
+            />
+            <motion.div
+              key="mobile-menu"
+              id="mobile-navigation"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigation menu"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className={`fixed inset-x-0 top-20 bottom-0 z-40 flex flex-col border-t md:hidden ${shell.mobileShell}`}
+            >
               <div
-                className={`font-mono text-[11px] uppercase tracking-wider mb-2 ${shell.panelLabel}`}
+                data-lenis-prevent
+                className="flex-1 overflow-y-auto overscroll-contain px-6 pb-8 pt-5"
               >
-                Company
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => navigateTo({ type: 'company', id: 'about' })}
-                  className={`py-2 text-left text-sm font-medium ${shell.mobileText}`}
-                >
-                  About Us
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigateTo({ type: 'company', id: 'certificates' })}
-                  className={`py-2 text-left text-sm font-medium ${shell.mobileText}`}
-                >
-                  Certificates
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigateTo({ type: 'company', id: 'team' })}
-                  className={`py-2 text-left text-sm font-medium ${shell.mobileText}`}
-                >
-                  Team
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigateTo({ type: 'company', id: 'careers' })}
-                  className={`py-2 text-left text-sm font-medium ${shell.mobileText}`}
-                >
-                  Careers
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigateTo({ type: 'tools' })}
-                  className={`py-2 text-left text-sm font-medium ${shell.mobileText}`}
-                >
-                  Tools
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigateTo({ type: 'newsroom' })}
-                  className={`py-2 text-left text-sm font-medium ${shell.mobileText}`}
-                >
-                  Newsroom
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigateTo({ type: 'company', id: 'contact' })}
-                  className={`py-2 text-left text-sm font-medium ${shell.mobileText}`}
-                >
-                  Contact Us
-                </button>
-              </div>
-            </div>
+                <div className="space-y-6">
+                  {[
+                    { label: 'Marketing & Media', items: MARKETING_ITEMS.map((item) => ({ label: item.title, active: currentRoute.type === 'vertical' && currentRoute.id === item.id, onClick: () => navigateTo({ type: 'vertical', id: item.id }) })) },
+                    { label: 'Software & Development', items: SOFTWARE_ITEMS.map((item) => ({ label: item.title, active: currentRoute.type === 'vertical' && currentRoute.id === item.id, onClick: () => navigateTo({ type: 'vertical', id: item.id }) })) },
+                  ].map((group) => (
+                    <div key={group.label}>
+                      <div className={`px-3 font-mono text-[10px] uppercase tracking-[0.16em] ${shell.panelLabel}`}>
+                        {group.label}
+                      </div>
+                      <div className="mt-1.5 space-y-1">
+                        {group.items.map((item) => (
+                          <button
+                            key={item.label}
+                            type="button"
+                            onClick={item.onClick}
+                            className={`flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm font-medium transition-colors ${
+                              dark
+                                ? item.active
+                                  ? 'bg-[#B9EF82]/10 text-[#B9EF82]'
+                                  : 'text-white/80 hover:bg-white/[0.06] hover:text-white'
+                                : item.active
+                                  ? 'bg-[#B8F135]/20 text-[#0B0F17]'
+                                  : 'text-[#0B0F17] hover:bg-slate-900/[0.04]'
+                            }`}
+                          >
+                            {item.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
 
-            <div className={`pt-3 border-t ${shell.divider}`}>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onOpenBooking('Project Consultation');
-                }}
-                className={`w-full py-3 px-5 text-sm font-semibold rounded-full cursor-pointer ${
-                  dark
-                    ? 'bg-[#B9EF82] text-[#151818]'
-                    : 'bg-[#B8F135] text-[#0B0F17]'
+                  <div className={`border-t pt-5 ${shell.divider}`}>
+                    <div className={`px-3 font-mono text-[10px] uppercase tracking-[0.16em] ${shell.panelLabel}`}>
+                      Company
+                    </div>
+                    <div className="mt-1.5 grid grid-cols-2 gap-1">
+                      {[
+                        { label: 'About Us', route: { type: 'company', id: 'about' } as PageRoute },
+                        { label: 'Certificates', route: { type: 'company', id: 'certificates' } as PageRoute },
+                        { label: 'Team', route: { type: 'company', id: 'team' } as PageRoute },
+                        { label: 'Careers', route: { type: 'company', id: 'careers' } as PageRoute },
+                      ].map((item) => (
+                        <button
+                          key={item.label}
+                          type="button"
+                          onClick={() => navigateTo(item.route)}
+                          className={`flex min-h-11 items-center rounded-lg px-3 text-left text-sm font-medium transition-colors ${
+                            dark
+                              ? 'text-white/80 hover:bg-white/[0.06] hover:text-white'
+                              : 'text-[#0B0F17] hover:bg-slate-900/[0.04]'
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className={`border-t pt-5 ${shell.divider}`}>
+                    <div className={`px-3 font-mono text-[10px] uppercase tracking-[0.16em] ${shell.panelLabel}`}>
+                      Explore
+                    </div>
+                    <div className="mt-1.5 grid grid-cols-2 gap-1">
+                      {[
+                        { label: 'Work', route: { type: 'work' } as PageRoute },
+                        { label: 'Tools', route: { type: 'tools' } as PageRoute },
+                        { label: 'Newsroom', route: { type: 'newsroom' } as PageRoute },
+                        { label: 'Contact Us', route: { type: 'company', id: 'contact' } as PageRoute },
+                      ].map((item) => (
+                        <button
+                          key={item.label}
+                          type="button"
+                          onClick={() => navigateTo(item.route)}
+                          className={`flex min-h-11 items-center rounded-lg px-3 text-left text-sm font-medium transition-colors ${
+                            dark
+                              ? 'text-white/80 hover:bg-white/[0.06] hover:text-white'
+                              : 'text-[#0B0F17] hover:bg-slate-900/[0.04]'
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                className={`shrink-0 border-t px-6 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] ${
+                  dark ? 'border-white/10 bg-[#151818]' : 'border-slate-900/10 bg-[#F7F7F4]'
                 }`}
               >
-                Book a Demo
-              </button>
-            </div>
-          </motion.div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onOpenBooking('Project Consultation');
+                  }}
+                  className={`flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
+                    dark
+                      ? 'bg-[#B9EF82] text-[#151818] hover:bg-[#a9e46d]'
+                      : 'bg-[#B8F135] text-[#0B0F17] hover:bg-[#a9e46d]'
+                  }`}
+                >
+                  <span>Book a Demo</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }

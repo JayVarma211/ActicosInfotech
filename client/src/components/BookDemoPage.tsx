@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
   Calendar,
-  Check,
   CheckCircle2,
   ChevronDown,
   Clock,
@@ -41,12 +40,7 @@ const DEMO_TRACKS = [
   'Supportix / VoiceX / FileGPT',
 ];
 
-interface DemoDayOption {
-  id: string;
-  day: string;
-  date: string;
-  label: string;
-}
+const DEMO_TIME_SLOTS = [600, 660, 720, 780, 840, 900, 960, 1020];
 
 function getIstDateParts(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -63,37 +57,39 @@ function getIstDateParts(now = new Date()) {
   };
 }
 
-function buildDemoDays(): DemoDayOption[] {
+function istDateKey(offsetDays = 0) {
   const { year, month, day } = getIstDateParts();
-  const cursor = new Date(Date.UTC(year, month - 1, day + 1, 12));
-  const days: DemoDayOption[] = [];
+  const cursor = new Date(Date.UTC(year, month - 1, day + offsetDays, 12));
+  return cursor.toISOString().slice(0, 10);
+}
 
-  while (days.length < 5) {
-    const weekday = cursor.getUTCDay();
-    if (weekday !== 0 && weekday !== 6) {
-      days.push({
-        id: cursor.toISOString().slice(0, 10),
-        day: new Intl.DateTimeFormat('en-US', {
-          weekday: 'short',
-          timeZone: 'UTC',
-        }).format(cursor),
-        date: new Intl.DateTimeFormat('en-GB', {
-          day: '2-digit',
-          month: 'short',
-          timeZone: 'UTC',
-        }).format(cursor),
-        label: new Intl.DateTimeFormat('en-GB', {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'short',
-          timeZone: 'UTC',
-        }).format(cursor),
-      });
-    }
-    cursor.setUTCDate(cursor.getUTCDate() + 1);
+function dateKeyWeekday(key: string) {
+  const [year, month, day] = key.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day, 12)).getUTCDay();
+}
+
+function nextWeekdayKey(key: string) {
+  let cursor = key;
+  for (let i = 0; i < 7; i += 1) {
+    const weekday = dateKeyWeekday(cursor);
+    if (weekday !== 0 && weekday !== 6) return cursor;
+    const [year, month, day] = cursor.split('-').map(Number);
+    const dt = new Date(Date.UTC(year, month - 1, day + 1, 12));
+    cursor = dt.toISOString().slice(0, 10);
   }
+  return key;
+}
 
-  return days;
+function formatDemoDate(key: string) {
+  const [year, month, day] = key.split('-').map(Number);
+  const cursor = new Date(Date.UTC(year, month - 1, day, 12));
+  return new Intl.DateTimeFormat('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(cursor);
 }
 
 function formatTimeSlot(totalMinutes: number) {
@@ -102,29 +98,6 @@ function formatTimeSlot(totalMinutes: number) {
   const suffix = hours24 >= 12 ? 'PM' : 'AM';
   const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
   return `${String(hours12).padStart(2, '0')}:${String(minutes).padStart(2, '0')} ${suffix} IST`;
-}
-
-function buildDemoTimes(): string[] {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Kolkata',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  const nowMinutes = Number(values.hour) * 60 + Number(values.minute);
-
-  let cursor = Math.ceil((nowMinutes + 60) / 30) * 30;
-  if (cursor > 18 * 60) cursor = 10 * 60;
-
-  const slots: number[] = [];
-  while (slots.length < 4) {
-    if (cursor > 18 * 60) cursor = 10 * 60;
-    slots.push(cursor);
-    cursor += 90;
-  }
-
-  return slots.sort((a, b) => a - b).map(formatTimeSlot);
 }
 
 const VOLUME_OPTIONS = [
@@ -161,10 +134,10 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
   const [selectedTrack, setSelectedTrack] = useState<string>(() =>
     initialTopic && !['Platform Demo','Project Consultation'].includes(initialTopic) ? initialTopic : DEMO_TRACKS[0]
   );
-  const demoDays = useMemo(() => buildDemoDays(), []);
-  const demoTimes = useMemo(() => buildDemoTimes(), []);
-  const [selectedDayId, setSelectedDayId] = useState<string>(() => demoDays[0].id);
-  const [selectedTime, setSelectedTime] = useState<string>(() => demoTimes[0]);
+  const minDemoDate = useMemo(() => nextWeekdayKey(istDateKey(1)), []);
+  const demoTimeSlots = useMemo(() => DEMO_TIME_SLOTS.map(formatTimeSlot), []);
+  const [selectedDate, setSelectedDate] = useState<string>(() => minDemoDate);
+  const [selectedTime, setSelectedTime] = useState<string>(() => formatTimeSlot(DEMO_TIME_SLOTS[0]));
   const [teamScale, setTeamScale] = useState<string>(VOLUME_OPTIONS[1]);
   const [fullName, setFullName] = useState('');
   const [workEmail, setWorkEmail] = useState('');
@@ -217,7 +190,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
     return () => ctx.revert();
   }, []);
 
-  const selectedDayObj = demoDays.find((d) => d.id === selectedDayId) ?? demoDays[0];
+  const selectedDateLabel = selectedDate ? formatDemoDate(selectedDate) : '';
   const previewModules = [
     { id:'crm', category:'Software', title:'Custom CRM & ERP', summary:'See how we plan and build systems around your workflow.', latencyOrSpec:'Live walkthrough', capabilities:['Lead pipelines','Operations dashboards','Role-based access'] },
     { id:'web', category:'Build', title:'Websites & Mobile Apps', summary:'Review delivery approach, timelines, and support for web and mobile products.', latencyOrSpec:'Project plan', capabilities:['Web apps','Mobile apps','Integrations'] },
@@ -249,11 +222,22 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
       return;
     }
 
+    if (!selectedDate || selectedDate < minDemoDate) {
+      setError('Please choose a valid demo date.');
+      return;
+    }
+
+    const weekend = dateKeyWeekday(selectedDate);
+    if (weekend === 0 || weekend === 6) {
+      setError('Demo sessions run Monday to Friday. Please pick a weekday.');
+      return;
+    }
+
     try {
       setSubmitting(true);
       await postApi('/demos', {
         focusArea: selectedTrack,
-        preferredDate: selectedDayObj.label,
+        preferredDate: selectedDateLabel,
         preferredTime: selectedTime,
         fullName: fullName.trim(),
         workEmail: workEmail.trim(),
@@ -279,136 +263,30 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
     <div ref={pageRef} className="bg-[#151818] text-white min-h-[80vh]">
       {/* 1. Split Hero + Interactive Scheduler */}
       <section className="pt-12 pb-20 md:pt-16 md:pb-24 border-b border-white/10">
-        <div className="max-w-[1280px] mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left Narrative & Session Blueprint */}
-          <div className="lg:col-span-5 space-y-8">
-            <div>
-              <p className="demo-reveal text-xs font-medium tracking-[0.14em] text-white/45 uppercase mb-3">
-                Acticos Solutions Desk · 30-Minute Live Session
-              </p>
-              <h1
-                className="demo-reveal font-bold tracking-[-0.03em] leading-[1.05] text-white mb-5"
-                style={{ fontSize: 'clamp(2.35rem, 3.8vw, 3.55rem)' }}
-              >
-                See Acticos in live{' '}
-                <span className="font-editorial-italic text-[#B9EF82] font-medium">
-                  operation.
-                </span>
-              </h1>
-              <p className="demo-reveal text-base text-white/60 leading-relaxed">
-                Pick a time slot to walk through Unified Inbox, 90-second WhatsApp-to-SMS
-                failover, Supportix, VoiceX, or a tailored software, creative, and growth
-                scope directly with our leads.
-              </p>
-            </div>
-
-            {/* What the 30-Min Call Covers */}
-            <div className="demo-reveal rounded-2xl bg-[#1B1F1E] border border-white/10 p-6 space-y-5">
-              <div className="text-xs font-mono uppercase tracking-wider text-white/45">
-                Session Agenda
-              </div>
-
-              <div className="space-y-4">
-                {[
-                  {
-                    step: '01',
-                    title: 'Architecture & Workflow Audit',
-                    detail: 'Review your current channels, storefront, or operational bottlenecks.',
-                  },
-                  {
-                    step: '02',
-                    title: 'Live Service Walkthrough',
-                    detail: 'Test real routing rules, voice transcripts, and document citations.',
-                  },
-                  {
-                    step: '03',
-                    title: 'Timeline, SLA & Pod Scope',
-                    detail: 'Leave with clear milestone windows, integration steps, and pricing.',
-                  },
-                ].map((item) => (
-                  <div
-                    key={item.step}
-                    className="flex items-start gap-3.5 pb-4 border-b border-white/10 last:border-b-0 last:pb-0"
-                  >
-                    <span className="font-mono text-xs font-semibold text-white tabular-nums pt-0.5">
-                      {item.step}
-                    </span>
-                    <div>
-                      <div className="text-sm font-bold text-white">{item.title}</div>
-                      <p className="text-xs text-white/60 leading-relaxed mt-0.5">
-                        {item.detail}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Studio Snapshot + Direct Line */}
-            <div className="demo-reveal rounded-2xl overflow-hidden border border-white/10 bg-[#080B12] text-white">
-              <div className="relative h-36 overflow-hidden">
-                <img
-                  src={HERO_STUDIO_IMAGE}
-                  alt="Acticos Infotech studio in Mumbai"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover opacity-55"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#080B12] via-[#080B12]/50 to-transparent" />
-                <div className="absolute bottom-3 left-5 right-5 flex items-center justify-between text-xs">
-                  <span className="font-mono text-white">Mumbai Studio · Direct Desk</span>
-                  <span className="text-white/55">Mon – Fri</span>
-                </div>
-              </div>
-              <div className="p-5 space-y-2.5 text-xs text-white/55">
-                <div className="text-lg font-bold text-white pb-0.5">
-                  {contact.companyName}
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <Mail className="w-3.5 h-3.5 text-white shrink-0" />
-                  <a href={`mailto:${contact.email}`} className="hover:text-white break-all">
-                    {contact.email}
-                  </a>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <Phone className="w-3.5 h-3.5 text-white shrink-0" />
-                  <a
-                    href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}
-                    className="hover:text-white tabular-nums"
-                  >
-                    {contact.phone}
-                  </a>
-                </div>
-                <div className="flex items-start gap-2.5">
-                  <MapPin className="w-3.5 h-3.5 text-white shrink-0 mt-0.5" />
-                  <div className="leading-relaxed">
-                    <div className="space-y-1.5">
-                      <div>
-                        <span className="text-white font-medium">
-                          {contact.address1Label}
-                        </span>
-                        <p className="text-white/55">{contact.address1}</p>
-                      </div>
-                      <div>
-                        <span className="text-white font-medium">
-                          {contact.address2Label}
-                        </span>
-                        <p className="text-white/55">{contact.address2}</p>
-                      </div>
-                      <div>
-                        <span className="text-white font-medium">
-                          {contact.address3Label}
-                        </span>
-                        <p className="text-white/55">{contact.address3}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+        <div className="max-w-[1280px] mx-auto px-6 md:px-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-8 items-start">
+          {/* Left Narrative */}
+          <div className="lg:col-span-5 lg:col-start-1 lg:row-start-1">
+            <p className="demo-reveal text-xs font-medium tracking-[0.14em] text-white/45 uppercase mb-3">
+              Acticos Solutions Desk · 30-Minute Live Session
+            </p>
+            <h1
+              className="demo-reveal font-bold tracking-[-0.03em] leading-[1.05] text-white mb-5"
+              style={{ fontSize: 'clamp(2.1rem, 3.8vw, 3.55rem)' }}
+            >
+              See Acticos in live{' '}
+              <span className="font-editorial-italic text-[#B9EF82] font-medium">
+                operation.
+              </span>
+            </h1>
+            <p className="demo-reveal text-base text-white/60 leading-relaxed">
+              Pick a time slot to walk through Unified Inbox, 90-second WhatsApp-to-SMS
+              failover, Supportix, VoiceX, or a tailored software, creative, and growth
+              scope directly with our leads.
+            </p>
           </div>
 
           {/* Right Interactive Booking Console */}
-          <div className="lg:col-span-7 demo-reveal">
+          <div className="lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 demo-reveal">
             <div className="rounded-2xl bg-[#1B1F1E] border border-white/10 p-6 sm:p-9">
               {confirmed ? (
                 <div className="py-10 text-center space-y-6">
@@ -439,7 +317,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                     <div className="flex items-center justify-between gap-4 pb-2.5 border-b border-white/10">
                       <span className="text-white/45">Date &amp; Time</span>
                       <span className="font-semibold text-white tabular-nums text-right">
-                        {selectedDayObj.label} · {selectedTime}
+                        {selectedDateLabel} · {selectedTime}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-4">
@@ -475,93 +353,92 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                 <form onSubmit={handleBookingSubmit} noValidate className="space-y-7">
                   {/* Step 1: Track Selection */}
                   <div>
-                    <div className="flex items-center justify-between gap-4 mb-3">
-                      <label className="text-xs font-mono uppercase tracking-wider text-white/45">
-                        01 · Select Focus Area
-                      </label>
-                      <span className="text-xs font-medium text-[#B9EF82]">
-                        {selectedTrack}
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {trackOptions.map((track) => {
-                        const active = selectedTrack === track;
-                        return (
-                          <button
-                            key={track}
-                            type="button"
-                            onClick={() => setSelectedTrack(track)}
-                            className={`px-4 py-3 rounded-xl text-left text-xs sm:text-sm font-semibold border transition-colors flex items-center justify-between gap-2 cursor-pointer ${
-                              active
-                                ? 'bg-[#B8F135] text-[#151818] border-[#B8F135]'
-                                : 'bg-[#151818] text-white border-white/10 hover:border-white/30'
-                            }`}
-                          >
-                            <span className="truncate">{track}</span>
-                            {active && (
-                              <Check className="w-4 h-4 text-[#B8F135] shrink-0" />
-                            )}
-                          </button>
-                        );
-                      })}
+                    <label
+                      htmlFor="demo-track"
+                      className="block text-xs font-mono uppercase tracking-wider text-white/45 mb-2.5"
+                    >
+                      01 · Select Focus Area
+                    </label>
+                    <div className="relative">
+                      <select
+                        id="demo-track"
+                        value={selectedTrack}
+                        onChange={(e) => setSelectedTrack(e.target.value)}
+                        className="w-full appearance-none px-4 py-3 pr-11 rounded-xl bg-[#151818] border border-white/15 text-sm font-medium text-white transition-colors focus:outline-none focus:border-[#B9EF82] cursor-pointer"
+                      >
+                        {trackOptions.map((track) => (
+                          <option key={track} value={track}>
+                            {track}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown
+                        className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/45"
+                        aria-hidden="true"
+                      />
                     </div>
                   </div>
 
                   {/* Step 2: Date & Time Picker */}
-                  <div className="pt-6 border-t border-white/10 space-y-4">
-                    <div className="flex items-center justify-between gap-4">
-                      <span className="text-xs font-mono uppercase tracking-wider text-white/45 inline-flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-[#B9EF82]" />
-                        <span>02 · Preferred Date &amp; Time (IST)</span>
+                  <div className="pt-6 border-t border-white/10 space-y-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-white/45 inline-flex items-center gap-1.5 min-w-0">
+                        <Calendar className="w-3.5 h-3.5 text-[#B9EF82] shrink-0" />
+                        <span className="truncate">02 · Preferred Date &amp; Time</span>
                       </span>
-                      <span className="text-xs text-white/45 inline-flex items-center gap-1 tabular-nums">
-                        <Clock className="w-3.5 h-3.5" />
+                      <span className="text-[11px] sm:text-xs text-white/45 inline-flex items-center gap-1 tabular-nums shrink-0 whitespace-nowrap">
+                        <Clock className="w-3.5 h-3.5 shrink-0" />
                         <span>30 mins</span>
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                      {demoDays.map((d) => {
-                        const active = d.id === selectedDayId;
-                        return (
-                          <button
-                            key={d.id}
-                            type="button"
-                            onClick={() => setSelectedDayId(d.id)}
-                            className={`p-3 rounded-xl border text-center transition-colors cursor-pointer ${
-                              active
-                                ? 'bg-[#B8F135] text-[#151818] border-[#B8F135]'
-                                : 'bg-[#151818] border-white/10 text-white hover:bg-white/10'
-                            }`}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label
+                          htmlFor="demo-date"
+                          className="block text-[11px] font-medium text-white/50 mb-1.5"
+                        >
+                          Date
+                        </label>
+                        <input
+                          id="demo-date"
+                          type="date"
+                          value={selectedDate}
+                          min={minDemoDate}
+                          onChange={(e) => setSelectedDate(e.target.value)}
+                          className="w-full h-11 px-3.5 rounded-xl bg-[#151818] border border-white/15 text-sm text-white [color-scheme:dark] focus:outline-none focus:border-[#B9EF82] cursor-pointer"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="demo-time"
+                          className="block text-[11px] font-medium text-white/50 mb-1.5"
+                        >
+                          Time
+                        </label>
+                        <div className="relative">
+                          <select
+                            id="demo-time"
+                            value={selectedTime}
+                            onChange={(e) => setSelectedTime(e.target.value)}
+                            className="w-full appearance-none h-11 px-3.5 pr-10 rounded-xl bg-[#151818] border border-white/15 text-sm text-white tabular-nums transition-colors focus:outline-none focus:border-[#B9EF82] cursor-pointer"
                           >
-                            <div className="text-[11px] font-medium opacity-75">{d.day}</div>
-                            <div className="text-sm font-bold tabular-nums mt-0.5">
-                              {d.date}
-                            </div>
-                          </button>
-                        );
-                      })}
+                            {demoTimeSlots.map((time) => (
+                              <option key={time} value={time}>
+                                {time}
+                              </option>
+                            ))}
+                          </select>
+                          <ChevronDown
+                            className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/45"
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </div>
                     </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {demoTimes.map((time) => {
-                        const active = time === selectedTime;
-                        return (
-                          <button
-                            key={time}
-                            type="button"
-                            onClick={() => setSelectedTime(time)}
-                            className={`py-2.5 px-3 rounded-lg border text-xs font-semibold tabular-nums transition-colors cursor-pointer whitespace-nowrap ${
-                              active
-                                ? 'bg-[#B9EF82] text-[#151818] border-[#B9EF82]'
-                                : 'bg-[#151818] text-white border-white/15 hover:border-white/35'
-                            }`}
-                          >
-                            {time}
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <p className="text-[11px] text-white/40">
+                      Weekdays only, Indian Standard Time (IST)
+                    </p>
                   </div>
 
                   {/* Step 3: Contact Details */}
@@ -573,7 +450,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                     {error && (
                       <div
                         role="alert"
-                        className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium"
+                        className="p-3.5 rounded-xl bg-red-500/10 border border-red-400/25 text-xs text-red-200 font-medium"
                       >
                         {error}
                       </div>
@@ -694,7 +571,7 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
 
                   <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="text-xs text-white/45 tabular-nums">
-                      Selected: <strong className="text-white">{selectedDayObj.label}</strong>{' '}
+                      Selected: <strong className="text-white">{selectedDateLabel}</strong>{' '}
                       at <strong className="text-white">{selectedTime}</strong>
                     </div>
                     <button
@@ -710,6 +587,69 @@ export default function BookDemoPage({ initialTopic, onNavigate }: BookDemoPageP
                   </div>
                 </form>
               )}
+            </div>
+          </div>
+
+          {/* Studio Snapshot + Direct Line */}
+          <div className="lg:col-span-5 lg:col-start-1 lg:row-start-2 demo-reveal">
+            <div className="rounded-2xl overflow-hidden border border-white/10 bg-[#080B12] text-white">
+              <div className="relative h-44 sm:h-52 overflow-hidden">
+                <img
+                  src={HERO_STUDIO_IMAGE}
+                  alt="Acticos Infotech studio in Mumbai"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover opacity-60"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#080B12] via-[#080B12]/45 to-transparent" />
+                <div className="absolute bottom-4 left-6 right-6 flex items-center justify-between gap-4 text-xs sm:text-[13px]">
+                  <span className="font-mono text-white tracking-wide">Mumbai Studio · Direct Desk</span>
+                  <span className="text-white/60">Mon – Fri</span>
+                </div>
+              </div>
+              <div className="p-6 sm:p-8 space-y-6">
+                <div className="text-xl sm:text-2xl font-semibold tracking-[-0.01em] text-white">
+                  {contact.companyName}
+                </div>
+
+                <div className="space-y-3.5 text-sm text-white/70">
+                  <a
+                    href={`mailto:${contact.email}`}
+                    className="flex items-center gap-3 hover:text-white break-all"
+                  >
+                    <Mail className="w-4 h-4 text-white/40 shrink-0" />
+                    <span>{contact.email}</span>
+                  </a>
+                  <a
+                    href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}
+                    className="flex items-center gap-3 hover:text-white tabular-nums"
+                  >
+                    <Phone className="w-4 h-4 text-white/40 shrink-0" />
+                    <span>{contact.phone}</span>
+                  </a>
+                </div>
+
+                <div className="h-px bg-white/10" />
+
+                <div className="space-y-5 text-sm">
+                  {[
+                    { label: contact.address1Label, value: contact.address1 },
+                    { label: contact.address2Label, value: contact.address2 },
+                    { label: contact.address3Label, value: contact.address3 },
+                  ].map((item) => (
+                    <div key={item.label} className="flex items-start gap-3">
+                      <MapPin className="w-4 h-4 text-white/40 shrink-0 mt-0.5" />
+                      <div>
+                        <div className="text-white font-medium text-[13px] sm:text-sm">
+                          {item.label}
+                        </div>
+                        <p className="mt-1.5 text-[13px] sm:text-sm leading-relaxed text-white/60">
+                          {item.value}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>

@@ -45,7 +45,7 @@ export const env = {
   mailFrom:
     process.env.MAIL_FROM?.trim() ||
     'Acticos Infotech <no-reply@acticosinfotech.com>',
-  ownerEmail: process.env.OWNER_EMAIL?.trim() || 'sales@acticosinfotech.com',
+  ownerEmail: process.env.OWNER_EMAIL?.trim() || 'acticosinfotech@gmail.com',
   admin: {
     email: process.env.ADMIN_EMAIL?.trim() || 'infotech@acticos.com',
     password: process.env.ADMIN_PASSWORD?.trim() || 'Acticos@2026',
