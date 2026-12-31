@@ -32,3 +32,4 @@ Thumbs.db
 # office temp files
 ~$*
 .neon
+package-lock.zip
